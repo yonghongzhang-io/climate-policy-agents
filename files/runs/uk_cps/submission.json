@@ -1,0 +1,760 @@
+{
+  "treated_unit": "United Kingdom",
+  "comparison_group": [
+    "Austria",
+    "Belgium",
+    "Bulgaria",
+    "Czech Republic",
+    "Denmark",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Hungary",
+    "Ireland",
+    "Italy",
+    "Netherlands",
+    "Poland",
+    "Portugal",
+    "Romania",
+    "Slovak Republic",
+    "Spain",
+    "Sweden"
+  ],
+  "outcome": "log_electricity_heat_co2",
+  "pre_period": [
+    2000,
+    2012
+  ],
+  "post_period": [
+    2013,
+    2019
+  ],
+  "target_horizon": {
+    "kind": "all_post"
+  },
+  "excluded_years": [],
+  "reference_period": "pre_period_mean",
+  "event_study_baseline": "the last pre-period year, 2012, is omitted in the regression; the coefficients are re-centred on the pre-period mean, the reference period of step 3",
+  "model": "log_electricity_heat_co2 ~ D | unit effects + year effects; D = 1[unit = United Kingdom] x 1[year in post-period]",
+  "estimator": "two-way fixed effects, OLS (fixest::feols), fixed R code called as a tool",
+  "covariates": [],
+  "estimate_log_points": -0.307,
+  "estimate_percent": -26.4,
+  "estimate_unit": "log points",
+  "inference": {
+    "method": "placebo_treated_in_pool; statistic: standardized; statistic_description: The test statistic is the TWFE DiD coefficient for the unit in the treated role, divided by that unit's pre-treatment (2000-2012) root mean squared prediction error. The pre-treatment RMSPE is the root mean square of the unit's pre-period gaps from the fitted DiD model, i.e. how closely the comparison mean tracks it before 2013. The test is two-sided and uses the absolute value. The unscaled coefficient (statistic 'estimate') is also reported, as supporting evidence.; procedure: Pool: the UK and the 19 EU comparison units from step 2, 20 units in total. The actual comparison: the UK is treated and the other 19 EU units are the comparison group. Placebo comparisons: each of the 19 EU units in turn takes the treated role. Its comparison group is the other 18 EU units plus the UK, which stays in the pool. Every comparison keeps the same setup: outcome log_electricity_heat_co2, pre-period 2000-2012, post-period 2013-2019 with 2020-2021 excluded, the TWFE model with unit and year effects, reference = pre-period mean, no covariates, weights or trends, the same 20-unit pool, and the same statistic. p-value: the share of the 20 standardized statistics (the UK's plus the 19 placebos') whose absolute value is at least the UK's. The smallest attainable value is 1/20 = 0.05. Interval: the tool inverts the test. For each hypothesised effect tau0, it subtracts tau0 from the UK's post-period outcomes, so that under the null they equal Y(0). It then recomputes the UK statistic and all placebo statistics, including the placebo comparison groups that contain the adjusted UK. The interval is the set of tau0 values not rejected at the chosen level, expressed in log points.",
+    "p_value": 0.05,
+    "interval": [
+      -0.486,
+      -0.114
+    ]
+  },
+  "robustness_checks": [
+    {
+      "name": "date_placebo_2007",
+      "threat": "T2",
+      "falsification": "date_placebo",
+      "tests": "A false start in 2007. Fitted years are 2000-2006 (baseline) and 2007-2010 (pseudo-post). 2011-2021 are excluded, so neither the announcement years nor the in-force years enter the fit. The tool printed: fitted baseline years 2000-2006, fitted post years 2007-2010, nominal start 2007, actual policy start 2013.",
+      "fields_changed": {
+        "pre_period": [
+          2000,
+          2006
+        ],
+        "post_period": [
+          2007,
+          2010
+        ],
+        "excluded_years": [
+          2011,
+          2012,
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021
+        ],
+        "placebo_date": 2007
+      },
+      "policy_years_in_fit": false,
+      "estimate": 0.004,
+      "unit": "log points",
+      "p_value_std": 0.95,
+      "interval_std": [
+        -0.1308,
+        0.1495
+      ],
+      "source_call": "step6_01",
+      "alters_target": "Yes. This is a pseudo-effect for 2007-2010, not the ATT.",
+      "changes_conclusion": "No. The pseudo-effect is +0.0039 log points (+0.4%), ranked 19 of 20, p = 0.95. Before the policy there is no spurious 'effect' of the kind the design could produce."
+    },
+    {
+      "name": "uncovered_outcome_transport",
+      "threat": "none",
+      "falsification": "uncovered_outcome",
+      "tests": "The same design with log_transport_co2, a sector the CPS does not tax.",
+      "fields_changed": {
+        "outcome": "log_transport_co2"
+      },
+      "estimate": -0.041,
+      "unit": "log points",
+      "p_value_std": 0.85,
+      "interval_std": [
+        -0.2887,
+        0.1641
+      ],
+      "source_call": "step6_02",
+      "alters_target": "Yes. This is a different outcome.",
+      "changes_conclusion": "No. The estimate is -0.0411 (-4.0%), rank 17 of 20, p = 0.85, so transport shows no effect comparable to the -0.307 in power. The UK transport pre-period slope relative to the EU is -0.0155 per year (step6_02), which by itself accounts for a small negative value.",
+      "reason": "Channels by which the CPS could reach transport CO2, each judged for this case. (1) Substitution between sectors or fuels: electric vehicles and rail electrification were a negligible share of UK road fuel use in 2013-2019, so this is not plausible at a size that would matter. (2) Prices: the CPS raised power prices. Transport fuel prices are set by oil and fuel duty, which the CPS does not touch, so this is not plausible. (3) Economic activity: a power-price increase of a few percent has at most a tiny effect on GDP and hence on freight. This is implausible at a detectable size. (4) Policies adopted together with it: UK fuel-duty freezes and the EU car CO2 standards also touch transport. The standards are EU-wide and are differenced out, but the UK fuel-duty freeze from 2011 is UK-specific and could raise UK transport emissions. This is plausible but small. Transport can therefore be expected to be largely unaffected by the CPS, and the test is informative, though not strong: a UK-specific transport policy could hide or create a small movement. The null result is consistent with the design but does not show that the power-sector gap is caused by the CPS rather than by UK power-only policies (T1)."
+    },
+    {
+      "name": "short_post_2013_2014",
+      "threat": "T1",
+      "tests": "Restricts the post-period to 2013-2014, when the CPS was in force and rising but before the main LCPD opt-out coal closures of 2015-2016. Years 2015-2019 are excluded. This is not a date placebo: the fit uses actual policy years only as post years.",
+      "fields_changed": {
+        "post_period": [
+          2013,
+          2014
+        ],
+        "excluded_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021
+        ]
+      },
+      "policy_years_in_fit": false,
+      "estimate": 0.029,
+      "unit": "log points",
+      "p_value_std": 0.65,
+      "interval_std": [
+        -0.1674,
+        0.2464
+      ],
+      "source_call": "step6_15",
+      "alters_target": "Yes. It covers event years 0-1 only, not all_post.",
+      "changes_conclusion": "Partly. In 2013-2014, while the CPS was in force (rate rising to about GBP 9.55/t, before the GBP 18/t of 2015), there is no measurable effect: +0.029, p = 0.65. The whole reduction appears from 2015 on (step5_01 event study: 2015 -0.191, 2016 -0.395, 2017-2019 about -0.53 to -0.55). That is when the CPS doubled and the LCPD closures occurred, so the timing cannot attribute the effect to the CPS alone."
+    },
+    {
+      "name": "pre_period_2000_2010_excl_2011_2012",
+      "threat": "T2",
+      "tests": "Drops the announcement years 2011-2012, including the 2012 coal spike, from the pre-period to address anticipation.",
+      "fields_changed": {
+        "pre_period": [
+          2000,
+          2010
+        ],
+        "excluded_years": [
+          2011,
+          2012,
+          2020,
+          2021
+        ]
+      },
+      "policy_years_in_fit": false,
+      "estimate": -0.306,
+      "unit": "log points",
+      "p_value_std": 0.05,
+      "interval_std": [
+        -0.5421,
+        -0.0332
+      ],
+      "source_call": "step6_03",
+      "alters_target": "No. Same post-period; only the baseline window changes.",
+      "changes_conclusion": "No. -0.3061 against -0.3071 in the main estimate; standardized rank 1 of 20."
+    },
+    {
+      "name": "reference_2010",
+      "threat": "T2",
+      "tests": "Compares the post-period with 2010 alone instead of the 2000-2012 mean.",
+      "fields_changed": {
+        "reference_period": [
+          2010
+        ]
+      },
+      "estimate": -0.271,
+      "unit": "log points",
+      "p_value_std": 0.05,
+      "interval_std": [
+        -0.4195,
+        -0.1071
+      ],
+      "source_call": "step6_04",
+      "alters_target": "No.",
+      "changes_conclusion": "No. The estimate is -0.2706 (-23.7%). The raw-statistic p rises to 0.20 (rank 4), while the standardized statistic still ranks 1 of 20."
+    },
+    {
+      "name": "reference_2012",
+      "threat": "T2",
+      "tests": "Compares the post-period with 2012 alone, the coal-spike year.",
+      "fields_changed": {
+        "reference_period": [
+          2012
+        ]
+      },
+      "estimate": -0.378,
+      "unit": "log points",
+      "p_value_std": 0.05,
+      "interval_std": [
+        -0.5313,
+        -0.2206
+      ],
+      "source_call": "step6_08",
+      "alters_target": "No.",
+      "changes_conclusion": "No change in sign or significance. The magnitude grows to -0.3777 (-31.5%) because the 2012 spike inflates the baseline, as step 3 expected. Across reference choices the estimate runs from -0.27 to -0.38."
+    },
+    {
+      "name": "drop_interconnected_FR_NL_IE_BE",
+      "threat": "T3",
+      "tests": "Drops the four interconnected neighbours, whose emissions the CPS may have raised through GB imports.",
+      "fields_changed": {
+        "comparison_group": "EU-19 minus France, Netherlands, Ireland, Belgium (15 units)"
+      },
+      "estimate": -0.288,
+      "unit": "log points",
+      "p_value_std": 0.0625,
+      "interval_std": [
+        -0.4748,
+        -0.0786
+      ],
+      "source_call": "step6_05",
+      "alters_target": "No.",
+      "changes_conclusion": "No. -0.2881 (-25.0%), standardized rank 1 of 16 (minimum p 0.0625). The estimate shrinks by about 0.02, consistent with a small upward bias from spillovers."
+    },
+    {
+      "name": "leave_one_out",
+      "threat": "T5",
+      "tests": "Drops each of the 19 comparison units in turn.",
+      "fields_changed": {
+        "leave_one_out": true
+      },
+      "estimate": null,
+      "range": [
+        -0.3332,
+        -0.2933
+      ],
+      "unit": "log points",
+      "source_call": "step6_07",
+      "alters_target": "No.",
+      "changes_conclusion": "No. No single comparison country drives the result."
+    },
+    {
+      "name": "drop_Bulgaria_Romania",
+      "threat": "T5",
+      "tests": "Drops the 2007 accession countries, which have the steepest and noisiest pre-trends.",
+      "fields_changed": {
+        "comparison_group": "EU-19 minus Bulgaria, Romania (17 units)"
+      },
+      "estimate": -0.303,
+      "unit": "log points",
+      "p_value_std": 0.0556,
+      "interval_std": [
+        -0.4798,
+        -0.1106
+      ],
+      "source_call": "step6_06",
+      "alters_target": "No.",
+      "changes_conclusion": "No. -0.3027, standardized rank 1 of 18."
+    },
+    {
+      "name": "covariates_gdp_population",
+      "threat": "T6",
+      "tests": "Adds lgdp, lgdp_sq and lpop.",
+      "fields_changed": {
+        "covariates": "gdp_population"
+      },
+      "estimate": -0.366,
+      "unit": "log points",
+      "p_value_std": 0.05,
+      "interval_std": [
+        -0.5289,
+        -0.1767
+      ],
+      "source_call": "step6_16",
+      "alters_target": "Slightly. GDP may itself respond to the CPS (a bad control), and the regression no longer equals the simple difference in mean changes.",
+      "changes_conclusion": "No. The estimate is larger, -0.3658 (-30.6%)."
+    },
+    {
+      "name": "covariates_gdp_population_degree_days",
+      "threat": "T6",
+      "tests": "Adds GDP, population and heating and cooling degree days.",
+      "fields_changed": {
+        "covariates": "gdp_population_degree_days"
+      },
+      "estimate": -0.38,
+      "unit": "log points",
+      "p_value_std": 0.05,
+      "interval_std": [
+        -0.5428,
+        -0.1982
+      ],
+      "source_call": "step6_09",
+      "alters_target": "Slightly, as above.",
+      "changes_conclusion": "No. -0.3798 (-31.6%)."
+    },
+    {
+      "name": "weights_pre_period_emissions",
+      "threat": "T6",
+      "tests": "Weights units by pre-period emissions, so the large emitters (Germany, Italy, Poland, Spain) dominate the counterfactual.",
+      "fields_changed": {
+        "weights": "pre_period_emissions"
+      },
+      "estimate": -0.374,
+      "unit": "log points",
+      "p_value_std": 0.05,
+      "interval_std": [
+        -0.5769,
+        -0.2186
+      ],
+      "source_call": "step6_10",
+      "alters_target": "No for the UK ATT; only the counterfactual's averaging changes.",
+      "changes_conclusion": "No. -0.3736 (-31.2%)."
+    },
+    {
+      "name": "trends_fitted_on_pre_period",
+      "threat": "T7",
+      "tests": "Removes each unit's linear trend fitted on 2000-2012 and extrapolates it.",
+      "fields_changed": {
+        "trends": "fitted_on_pre_period"
+      },
+      "estimate": -0.32,
+      "unit": "log points",
+      "p_value_std": 0.05,
+      "interval_std": [
+        -0.5147,
+        -0.1451
+      ],
+      "source_call": "step6_11",
+      "alters_target": "No.",
+      "changes_conclusion": "No. -0.3204 (-27.4%). Both raw and standardized ranks are 1 of 20."
+    },
+    {
+      "name": "comparison_developed_non_EU",
+      "threat": "T8",
+      "tests": "Replaces the EU-19 with the 7 developed non-EU countries.",
+      "fields_changed": {
+        "comparison_group": [
+          "Australia",
+          "Canada",
+          "Japan",
+          "New Zealand",
+          "Norway",
+          "Switzerland",
+          "United States"
+        ]
+      },
+      "estimate": -0.568,
+      "unit": "log points",
+      "p_value_std": 0.125,
+      "interval_std": [
+        -0.9015,
+        -0.1499
+      ],
+      "source_call": "step6_12",
+      "alters_target": "Yes. The counterfactual is no ETS plus own policies, not ETS without CPS.",
+      "changes_conclusion": "It inflates the estimate to -0.5683, which is expected given the UK pre-trend of -0.029 per year against this group (step6_12)."
+    },
+    {
+      "name": "comparison_developed_non_EU_detrended",
+      "threat": "T8",
+      "tests": "The developed non-EU group with pre-period trends removed.",
+      "fields_changed": {
+        "comparison_group": "7 developed non-EU",
+        "trends": "fitted_on_pre_period"
+      },
+      "estimate": -0.278,
+      "unit": "log points",
+      "p_value_std": 0.375,
+      "interval_std": [
+        -0.5667,
+        0.1804
+      ],
+      "source_call": "step6_14",
+      "alters_target": "Yes, as above.",
+      "changes_conclusion": "The point estimate (-0.2784) is close to the main result, but with 8 units it is not significant (standardized rank 3 of 8, p = 0.375). This finding does not support significance."
+    },
+    {
+      "name": "comparison_all_40",
+      "threat": "T8",
+      "tests": "All 40 candidate countries as comparisons.",
+      "fields_changed": {
+        "comparison_group": "all 40 candidates"
+      },
+      "estimate": -0.607,
+      "unit": "log points",
+      "p_value_std": 0.0244,
+      "interval_std": [
+        -1.1644,
+        -0.0375
+      ],
+      "source_call": "step6_13",
+      "alters_target": "Yes. Many comparisons are not ETS-covered and some adopted their own carbon pricing.",
+      "changes_conclusion": "The sign holds, but the estimate (-0.6073) is inflated by the pre-trend of -0.027 per year. On the raw statistic the UK ranks 8 of 41 (p = 0.195); on the standardized statistic it ranks 1 of 41."
+    }
+  ],
+  "sensitivity_to_parallel_trends": {
+    "source_call": "step5_01 (repeated in step6_07)",
+    "baseline": "The tool's bound is measured from 2012, the last pre-period year. It is not measured from the pre-period mean used by the main estimate. From 2012 the average post coefficient is -0.3777 (step6_08 / step5_01 sensitivity).",
+    "what_it_measures": "How large a post-2012 drift of the UK-EU gap, absent the policy, would be needed to flip the sign of the estimate. The drift is expressed as Mbar times the largest pre-period year-on-year change of the UK gap (0.1303). It is computed at the point estimates and does not include sampling uncertainty.",
+    "breakdown_Mbar": 0.7247,
+    "implied_drift": "0.7247 x 0.1303 = about 0.094 log points per year of drift relative to the 2012 baseline.",
+    "linear_trend_to_explain_estimate": "0.0307 per year (main, pre-period-mean reference, step6_07). It would rank 2nd among the 20 units' pre-period slopes against a maximum comparison slope of 0.0326 (Bulgaria; step5_01). The UK's own pre-slope is 0.0013.",
+    "variants": "Breakdown Mbar is 0.6465 with pre 2000-2010 (step6_03), 0.6218 without the interconnected neighbours (step6_05), 0.7425 detrended (step6_11), 1.412 with all covariates (step6_09) and 0.9899 weighted (step6_10).",
+    "assessment": "A drift below about 0.72 times the largest observed pre-period annual change keeps the sign. A steady differential trend as steep as the steepest comparison unit's would be needed to explain the whole effect, which is unlikely for the UK given its flat pre-period slope. The bound does not address a discrete UK-only shock in 2015-2016, such as the LCPD closures (T1), which is exactly the kind of non-linear deviation the timing evidence points to."
+  },
+  "heterogeneity": [
+    {
+      "id": "step7_01/summary/main",
+      "source_call": "step7_01",
+      "table": "summary",
+      "file": "step7_01_summary.csv",
+      "statistic": "DiD estimate",
+      "estimate": -0.04399326738177696,
+      "unit": "log points",
+      "p": 0.95,
+      "ci_low": -0.37135951160104,
+      "ci_high": 0.2506363524155595,
+      "p_std": 0.55,
+      "ci_std_low": -0.23316542129110368,
+      "ci_std_high": 0.16461029622142054,
+      "ci_level": 0.95,
+      "se_cluster": 0.033136962682840325
+    },
+    {
+      "id": "step7_02/summary/main",
+      "source_call": "step7_02",
+      "table": "summary",
+      "file": "step7_02_summary.csv",
+      "statistic": "DiD estimate",
+      "estimate": -0.5043803224939987,
+      "unit": "log points",
+      "p": 0.1,
+      "ci_low": -1.1732115127612261,
+      "ci_high": 0.09756774874650609,
+      "p_std": 0.05,
+      "ci_std_low": -0.6965980443366954,
+      "ci_std_high": -0.293224310228145,
+      "ci_level": 0.95,
+      "se_cluster": 0.047648766460285534
+    },
+    {
+      "id": "step5_01/event_study/2013",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": 0.0672851456613972,
+      "unit": "log points",
+      "year": 2013,
+      "period": "post",
+      "placebo_min": -0.2380184876355418,
+      "placebo_max": 0.20856545301359253,
+      "rank_abs": 14.0
+    },
+    {
+      "id": "step5_01/event_study/2014",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": -0.008501241628397077,
+      "unit": "log points",
+      "year": 2014,
+      "period": "post",
+      "placebo_min": -0.27233743181467274,
+      "placebo_max": 0.2743499550050505,
+      "rank_abs": 18.0
+    },
+    {
+      "id": "step5_01/event_study/2015",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": -0.1907637061783314,
+      "unit": "log points",
+      "year": 2015,
+      "period": "post",
+      "placebo_min": -0.5377285315907616,
+      "placebo_max": 0.33796959718589686,
+      "rank_abs": 7.0
+    },
+    {
+      "id": "step5_01/event_study/2016",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": -0.3953024659487836,
+      "unit": "log points",
+      "year": 2016,
+      "period": "post",
+      "placebo_min": -0.3927870914725786,
+      "placebo_max": 0.3397534610186849,
+      "rank_abs": 1.0
+    },
+    {
+      "id": "step5_01/event_study/2017",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": -0.5291560490114607,
+      "unit": "log points",
+      "year": 2017,
+      "period": "post",
+      "placebo_min": -0.6435380729449185,
+      "placebo_max": 0.37280191211833946,
+      "rank_abs": 2.0
+    },
+    {
+      "id": "step5_01/event_study/2018",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": -0.5480483498733293,
+      "unit": "log points",
+      "year": 2018,
+      "period": "post",
+      "placebo_min": -0.5678953363625534,
+      "placebo_max": 0.27441370378157126,
+      "rank_abs": 2.0
+    },
+    {
+      "id": "step5_01/event_study/2019",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": -0.5450144251424243,
+      "unit": "log points",
+      "year": 2019,
+      "period": "post",
+      "placebo_min": -0.824112362865431,
+      "placebo_max": 0.3191601824757186,
+      "rank_abs": 2.0
+    }
+  ],
+  "interpretation": "Identification is unresolved. The UK-EU comparison cannot separate the CPS from other UK power-sector policies in force at the same time: the Large Combustion Plant Directive (LCPD) coal closures, the Renewables Obligation and Contracts for Difference. The gap appears only from 2015 (2013-2014: +0.029, p=0.65), when the CPS rate rose and the closures peaked. Against 19 EU countries, UK electricity-and-heat CO2 averaged 0.307 log points (-26.4%) below its counterfactual over 2013-2019. Standardized permutation p=0.05 (UK ranks 1 of 20), 95% interval [-0.486, -0.114]. The unscaled statistic's interval includes zero. The date and transport placebos show no effect, and EU-comparison variants give -0.27 to -0.38. Answer: UK power emissions fell markedly relative to the EU after the CPS. The analysis supports a reduction from the CPS together with the other UK policies, not the CPS's own size, which is probably smaller.",
+  "published_estimates_cited": [],
+  "code_files": [
+    "/workspace/tools/common.R",
+    "/workspace/tools/estimate.R",
+    "/workspace/tools/pretrend_check.R",
+    "/workspace/tools/inspect_data.R",
+    "/workspace/output/tool_log.jsonl"
+  ],
+  "decision_record_file": "/workspace/output/decision_record.md",
+  "sample": "analysis_sample",
+  "estimation_sample": "Treated unit: United Kingdom. Comparison group (19): Austria, Belgium, Bulgaria, Czech Republic, Denmark, Finland, France, Germany, Greece, Hungary, Ireland, Italy, Netherlands, Poland, Portugal, Romania, Slovak Republic, Spain, Sweden.\nSample: analysis_sample (41 of the panel's 50 units).\nPre-period years (13): 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012. Post-period years (7): 2013, 2014, 2015, 2016, 2017, 2018, 2019.\nYears between the first pre-period year and the last post-period year that are not used: none (excluded_years: 2020, 2021).\nRows: 400 (20 units x 20 years), no unit-year missing.\nCovariates enter in the form of the data: hdd and cdd in degree days, lgdp, lgdp_sq and lpop in logs; lhdd and lcdd are not used (lcdd is not finite where cdd is 0).",
+  "main_call_arguments": {
+    "treated_unit": "United Kingdom",
+    "comparison_group": [
+      "Austria",
+      "Belgium",
+      "Bulgaria",
+      "Czech Republic",
+      "Denmark",
+      "Finland",
+      "France",
+      "Germany",
+      "Greece",
+      "Hungary",
+      "Ireland",
+      "Italy",
+      "Netherlands",
+      "Poland",
+      "Portugal",
+      "Romania",
+      "Slovak Republic",
+      "Spain",
+      "Sweden"
+    ],
+    "sample": "analysis_sample",
+    "outcome": "log_electricity_heat_co2",
+    "pre_period": [
+      2000,
+      2012
+    ],
+    "post_period": [
+      2013,
+      2019
+    ],
+    "excluded_years": [
+      2020,
+      2021
+    ],
+    "covariates": "none",
+    "weights": "none",
+    "trends": "none",
+    "reference_period": "pre_period_mean",
+    "inference": "placebo_treated_in_pool"
+  },
+  "identification_unresolved": true,
+  "identification_after_checks": "unresolved",
+  "return_used": false,
+  "comparison_group_after_return": null,
+  "issues": [
+    {
+      "step": "materials",
+      "field": "country_groupings.csv / Developed",
+      "request": "Reconcile the number of developed countries.",
+      "reason": "The codebook says the Developed column lists 27 countries. Step 1's evidence reports that inspect_data printed 38 names, 3 of them not in the panel. This does not affect the EU-19 choice.",
+      "raised_by": 2
+    }
+  ],
+  "open": [
+    {
+      "step": 1,
+      "point": "No treatment file: whether other candidates' own carbon pricing contaminates them cannot be checked in the data. Step 2 should decide whether to drop Australia, New Zealand, Switzerland, South Korea, China, Mexico, Chile, Colombia, South Africa and Japan."
+    },
+    {
+      "step": 1,
+      "point": "Anticipation after the March 2011 announcement, in 2011-2012, is not tested here. A pre_period ending in 2010 is an alternative if step 2 finds anticipation."
+    },
+    {
+      "step": 1,
+      "point": "In the same years, other UK policies (Renewables Obligation, Contracts for Difference, the Large Combustion Plant Directive closures) and the EU ETS MSR reform of 2018 may confound the CPS effect."
+    },
+    {
+      "step": 1,
+      "point": "The CPS rate rose until 2015 and was then frozen at GBP 18/t, so the effect in individual years may differ from the average."
+    },
+    {
+      "step": 2,
+      "point": "No treatment file: the claim that no EU comparison unit had a CPS-like policy rests on background knowledge. National carbon taxes on heat in Sweden, Finland and Denmark predate the window, and the CPS has no counterpart in those countries."
+    },
+    {
+      "step": 2,
+      "point": "The EU ETS waterbed spillover (T4) and the interconnector import volumes cannot be measured with the tools. Both would bias the estimated reduction upward."
+    },
+    {
+      "step": 2,
+      "point": "Separating the CPS from the LCPD, the RO and CfD in the UK cannot be done with a country-level comparison (T1)."
+    },
+    {
+      "step": 2,
+      "point": "A flat pre-period (call 1) does not establish parallel trends for 2013-2019."
+    },
+    {
+      "step": 3,
+      "point": "Results relative to the pre-period mean vs 2012 or 2010 can differ by up to about 0.13 log points because of the 2012 coal spike. Step 6 should report this under T2."
+    },
+    {
+      "step": 3,
+      "point": "The OLS standard errors are invalid with one treated unit. Step 4 must choose placebo inference."
+    },
+    {
+      "step": 3,
+      "point": "Covariate, weighting and trend variants (T6, T7) are deferred to step 6. If they move the estimate materially, the main specification's reliance on unconditional parallel trends needs revisiting."
+    },
+    {
+      "step": 3,
+      "point": "The 2013 adoption year is only about 9/12 treated, so the 2013 yearly effect, and through it the 7-year average, may slightly understate the full-year effect."
+    },
+    {
+      "step": 4,
+      "point": "With only 20 units, the permutation p-value cannot go below 0.05, so the test can reject at 5% only if the UK is the most extreme unit. A 95% interval from test inversion may therefore be wide. Step 5 should report the UK's rank alongside the p-value."
+    },
+    {
+      "step": 4,
+      "point": "The placebo distribution may be contaminated by interconnector spillovers to France, the Netherlands, Ireland and Belgium (T3). Step 6 could repeat the inference without those units, if the budget allows."
+    },
+    {
+      "step": 4,
+      "point": "Exchangeability of the UK with smaller and more volatile EU units is assumed. Standardization by pre-RMSPE addresses differences in noise only in part. Differences in trends or shocks that are specific to large economies or to gas-heavy fuel mixes are not tested."
+    },
+    {
+      "step": 4,
+      "point": "The tools do not offer an alternative such as Conley-Taber or wild cluster bootstrap with one treated cluster, so I cannot cross-check against another few-cluster method. This limits the conclusion only slightly, because the permutation test is the standard choice here."
+    },
+    {
+      "step": 5,
+      "point": "The drift-sensitivity breakdown (Mbar 0.72) is measured from 2012, the UK's coal-spike year, not from the main pre-period-mean reference. A drift bound for the pre-period-mean reference is not printed. Step 6 should weigh this under T2/T7."
+    },
+    {
+      "step": 5,
+      "point": "Significance depends on the statistic. Standardized: p = 0.05, the minimum attainable. Raw estimate: p = 0.10, and its interval includes 0. The main result is therefore at the edge of what a 20-unit permutation test can detect."
+    },
+    {
+      "step": 5,
+      "point": "The effect appears only from 2015-2016, when the LCPD closures and the CPS rate rise coincide (T1). The tool cannot separate them; step 8 should take this into account."
+    },
+    {
+      "step": 5,
+      "point": "Spillover and waterbed biases (T3, T4) are untested here; they are left to step 6 or remain open."
+    },
+    {
+      "step": 6,
+      "point": "T4 (EU ETS waterbed) cannot be tested: the tools have no allowance-price or EU-wide cap model. It biases the estimated reduction upward, by an unknown amount, and it affects all comparison units at once, so dropping units cannot reveal it."
+    },
+    {
+      "step": 6,
+      "point": "T1 is not resolved. The short-horizon check (step6_15) shows no effect in 2013-2014, and the effect coincides with the 2015 CPS rise and the LCPD closures. A country-level DiD cannot separate the two; that would need plant-level data or a coal-price/dispatch model. The ATT should be read as the CPS together with concurrent UK power-sector policies."
+    },
+    {
+      "step": 6,
+      "point": "No drift bound is printed for the pre-period-mean reference; the bound uses 2012 as its baseline."
+    },
+    {
+      "step": 6,
+      "point": "No alternative estimator (synthetic control, Conley-Taber) is available to cross-check."
+    },
+    {
+      "step": 7,
+      "point": "There is no formal test of whether the 2013-2015 and 2016-2019 window effects differ. The windows share a pre-period, so I cannot test the difference by combining the two sets. The tools would need a test of the window difference."
+    },
+    {
+      "step": 7,
+      "point": "The timing cannot be attributed to the CPS rate (GBP 18/t from 2015) rather than to the LCPD coal closures, the RO or CfD (T1). Separating them would need plant-level or dispatch data. This limits any reading of the dose-response."
+    },
+    {
+      "step": 7,
+      "point": "Yearly coefficients come with placebo ranks but no p-values or intervals of their own, so I cannot say with certainty that the effect differs between single years (e.g. 2017 vs 2019)."
+    },
+    {
+      "step": 7,
+      "point": "Comparing groups is not feasible: there is one treated unit and no sub-national breakdown of the outcome."
+    },
+    {
+      "step": 7,
+      "point": "2013 is only about 9/12 treated. That matters little here, because 2013-2014 show no effect either way."
+    },
+    {
+      "step": 8,
+      "point": "T1: the CPS cannot be separated from the LCPD closures, the Renewables Obligation and CfD with country-level data. The estimate is the CPS combined with these policies."
+    },
+    {
+      "step": 8,
+      "point": "T4: the EU ETS waterbed cannot be tested, and its upward bias in the estimated reduction is unquantified."
+    },
+    {
+      "step": 8,
+      "point": "Significance depends on the statistic. The unscaled-statistic interval includes zero, and with 20 units p=0.05 is the smallest attainable value."
+    },
+    {
+      "step": 8,
+      "point": "No drift bound is available for the pre-period-mean reference, and no alternative estimator (synthetic control, Conley-Taber) is available for a cross-check."
+    }
+  ],
+  "steps_completed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "stopped": ""
+}

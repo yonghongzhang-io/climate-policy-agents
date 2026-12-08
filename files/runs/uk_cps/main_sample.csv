@@ -1,0 +1,21 @@
+country,role,pre_years,n_pre,post_years,n_post
+Austria,comparison,2000-2012,13,2013-2019,7
+Belgium,comparison,2000-2012,13,2013-2019,7
+Bulgaria,comparison,2000-2012,13,2013-2019,7
+Czech Republic,comparison,2000-2012,13,2013-2019,7
+Denmark,comparison,2000-2012,13,2013-2019,7
+Finland,comparison,2000-2012,13,2013-2019,7
+France,comparison,2000-2012,13,2013-2019,7
+Germany,comparison,2000-2012,13,2013-2019,7
+Greece,comparison,2000-2012,13,2013-2019,7
+Hungary,comparison,2000-2012,13,2013-2019,7
+Ireland,comparison,2000-2012,13,2013-2019,7
+Italy,comparison,2000-2012,13,2013-2019,7
+Netherlands,comparison,2000-2012,13,2013-2019,7
+Poland,comparison,2000-2012,13,2013-2019,7
+Portugal,comparison,2000-2012,13,2013-2019,7
+Romania,comparison,2000-2012,13,2013-2019,7
+Slovak Republic,comparison,2000-2012,13,2013-2019,7
+Spain,comparison,2000-2012,13,2013-2019,7
+Sweden,comparison,2000-2012,13,2013-2019,7
+United Kingdom,treated,2000-2012,13,2013-2019,7

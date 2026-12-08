@@ -1,0 +1,443 @@
+// Fills the page from data.js (written by build_site.py). Everything shown is a stored record;
+// nothing here starts a run. Text from the records is written with textContent, never as HTML.
+(function () {
+  "use strict";
+  const S = window.SITE;
+  const $ = (id) => document.getElementById(id);
+  const SVG = "http://www.w3.org/2000/svg";
+  let current = null;       // the policy shown
+  let step = 1;             // the agent whose record is shown
+  // The page is dark: the charts take their inks from the stylesheet's palette, and each system keeps
+  // the hue it has in the report, lightened so that it reads on the slate.
+  const INK = { text: "#ece8e4", muted: "#b9c0c0", faint: "#98a2a3", grid: "rgba(255,255,255,0.10)", band: "rgba(255,255,255,0.13)", data: "#56d3dc", card: "#515d60" };
+  const ON_DARK = { "Single-call LLM": "#84c792", "Simple ReAct agent": "#93bbe3", "Simple ReAct agent without the reporting format": "#e69f88",
+    "Simple ReAct agent with the reporting format": "#93bbe3", "Customized LLM": "#b9a0ee", "Multi-agent system": "#ebbb4d" };
+  const colourOf = (name) => ON_DARK[name] || "#cfd4d4";
+
+  // ---------- small helpers ----------
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === "class") node.className = v; else if (k === "text") node.textContent = v; else node.setAttribute(k, v);
+    }
+    for (const c of children) if (c != null) node.append(c);
+    return node;
+  }
+  function svg(tag, attrs, text) {
+    const node = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  const minus = (s) => String(s).replace(/-/g, "−");
+  const fixed = (x, d) => (x == null || Number.isNaN(x) ? "not reported" : minus(Number(x).toFixed(d)));
+  const pText = (p) => (p == null ? "not reported" : p < 0.001 ? "<0.001" : Number(p).toFixed(3));
+
+  function ticks(lo, hi, target) {
+    const span = hi - lo, raw = span / target, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const stepSize = [1, 2, 5, 10].map((m) => m * mag).find((s) => span / s <= target + 1) || 10 * mag;
+    const out = [];
+    for (let v = Math.ceil(lo / stepSize - 1e-9) * stepSize; v <= hi + 1e-9; v += stepSize) out.push(Math.abs(v) < 1e-12 ? 0 : v);
+    return { values: out, digits: stepSize < 0.1 ? 2 : stepSize < 1 ? 1 : 0 };
+  }
+
+  const tip = $("tooltip");
+  function showTip(evt, lines) {
+    tip.replaceChildren(...lines.map((t, i) => el("div", { text: t, style: i === 0 ? "font-weight:600" : "" })));
+    tip.hidden = false;
+    const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = evt.clientX + pad, y = evt.clientY + pad;
+    if (x + w > window.innerWidth - 8) x = evt.clientX - w - pad;
+    if (y + h > window.innerHeight - 8) y = evt.clientY - h - pad;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  const hideTip = () => { tip.hidden = true; };
+  function hover(node, lines) {
+    node.addEventListener("mousemove", (e) => showTip(e, lines));
+    node.addEventListener("mouseleave", hideTip);
+    node.addEventListener("focus", () => { const r = node.getBoundingClientRect(); showTip({ clientX: r.right, clientY: r.top }, lines); });
+    node.addEventListener("blur", hideTip);
+  }
+
+  // ---------- the eight agents ----------
+  function drawPipeline() {
+    $("pipeline").replaceChildren(...S.agents.map((a) => {
+      const b = el("button", { class: "agent", type: "button", "aria-pressed": "false", "data-n": a.n },
+        el("span", { class: "n", text: a.n }), el("span", { class: "name", text: a.name }),
+        el("span", { class: "short", text: a.short }),
+        el("span", { class: "tool", text: a.tool === "none" ? "no tool" : a.tool }));
+      b.addEventListener("click", () => openAgent(a.n));
+      return el("li", {}, b);
+    }));
+  }
+  function openAgent(n) {
+    const a = S.agents.find((x) => x.n === n), box = $("agent-detail");
+    const already = !box.hidden && box.dataset.n === String(n);
+    document.querySelectorAll(".agent").forEach((b) => b.setAttribute("aria-pressed", String(!already && Number(b.dataset.n) === n)));
+    if (already) { box.hidden = true; return; }
+    const route = current.route === "roster" ? "roster" : "single";
+    const jump = el("button", { class: "button ghost", type: "button", text: "See what agent " + n + " recorded in the stored run" });
+    jump.addEventListener("click", () => { selectStep(n); $("step-tabs").scrollIntoView({ behavior: "smooth", block: "center" }); });
+    box.dataset.n = String(n);
+    box.replaceChildren(
+      el("h3", { text: "Agent " + n + ": " + a.name }),
+      el("dl", {}, el("dt", { text: "What the agent does" }), el("dd", { text: a.does }),
+        el("dt", { text: "What it records" }), el("dd", { text: a.records }),
+        el("dt", { text: "R tool" }), el("dd", { text: a.tool === "none" ? "none: the agent decides from the record and the earlier tool output" : a.tool })),
+      jump);
+    // the public copy of the site carries no instructions
+    if (a.prompt) box.append(el("details", {}, el("summary", { text: "Instructions of this agent (" + (route === "roster" ? "route for policies adopted by several countries" : "route for a policy of one country") + ")" }),
+      el("pre", { text: a.prompt[route] })));
+    box.hidden = false;
+  }
+
+  // ---------- policies ----------
+  function drawCases() {
+    $("cases").replaceChildren(...S.cases.map((c) => {
+      const b = el("button", { class: "case", type: "button", role: "tab", "aria-selected": "false", "data-id": c.id, title: c.kind, text: c.name });
+      b.addEventListener("click", () => { selectCase(c.id, true); $("explore").scrollIntoView({ block: "start" }); });
+      return b;
+    }));
+    const select = $("policy-select");
+    select.replaceChildren(...S.cases.map((c) => el("option", { value: c.id, text: c.name })));
+    select.addEventListener("change", () => selectCase(select.value, true));
+  }
+
+  function selectCase(id, push) {
+    current = S.cases.find((c) => c.id === id) || S.cases[0];
+    document.querySelectorAll(".case").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === current.id)));
+    if (push) { try { history.replaceState(null, "", "#policy-" + current.id.replace(/_/g, "-")); } catch (e) { /* a host may fix the address */ } }
+    const d = current.demo, r = current.reference;
+    $("policy-select").value = current.id;
+    $("panel-title").textContent = current.name;
+    $("panel-kind").textContent = current.kind;
+    turnGlobeTo(current);
+
+    $("question-card").replaceChildren(
+      el("p", { class: "q", text: current.question }),
+      el("p", { text: current.policy }),
+      el("p", { class: "ref", text: "Reference estimate: " + fixed(r.estimate, 3) + " log points (reference range " + fixed(r.low, 3) + " to " + fixed(r.high, 3) + ")." }));
+
+    $("run-line").textContent = "Run " + d.number + " of " + d.date +
+      (current.kind === "Benchmark case" ? " (the run of the seeded reading sample)." : " (the first run of that day).") +
+      " All eight agents completed" + (d.returned ? "; agent 2 returned the task to agent 1 once." : ".");
+
+    drawTiles(); drawDesign(); drawEvent(); drawAnswer(); drawTabs(); selectStep(step); drawRuns(); drawFiles();
+    const box = $("agent-detail");
+    if (!box.hidden) { box.hidden = true; openAgent(Number(box.dataset.n)); }
+  }
+
+  function drawTiles() {
+    const s = current.demo.stats, r = current.reference;
+    const inside = s.estimate != null && s.estimate >= r.low && s.estimate <= r.high;
+    const gap = s.estimate == null ? null : Math.abs(s.estimate - r.estimate);
+    const tile = (label, value, sub, wide) => el("div", { class: "tile" + (wide ? " wide" : "") },
+      el("div", { class: "label", text: label }), el("div", { class: "value", text: value }), sub ? el("div", { class: "sub", text: sub }) : null);
+    $("tiles").replaceChildren(
+      tile("Estimate", fixed(s.estimate, 3), "log points" + (s.percent != null ? " (" + fixed(s.percent, 1) + "%)" : "")),
+      tile("p-value", pText(s.p_value), "as the run reported it"),
+      tile("Interval", s.interval ? fixed(s.interval[0], 3) + " to " + fixed(s.interval[1], 3) : "not reported",
+        s.level ? "at the " + s.level + "% level, as the run reported it" : "as the run reported it"),
+      tile("Distance from the reference", gap == null ? "not reported" : fixed(gap, 3),
+        "reference " + fixed(r.estimate, 3) + "; " + (inside ? "inside" : "outside") + " the reference range"));
+  }
+
+  function valueNode(v) {
+    if (v && typeof v === "object" && "json" in v) {
+      return el("details", {}, el("summary", { text: "Show the recorded value" }), el("pre", { text: JSON.stringify(v.json, null, 1) }));
+    }
+    return document.createTextNode(String(v));
+  }
+
+  function drawDesign() {
+    const nodes = [];
+    for (const row of current.demo.design) { nodes.push(el("dt", { text: row.label })); nodes.push(el("dd", {}, valueNode(row.value))); }
+    $("design").replaceChildren(...nodes);
+  }
+
+  function drawAnswer() {
+    const d = current.demo;
+    $("identification").replaceChildren(
+      document.createTextNode("Identification after the checks: "), el("span", { class: "badge", text: d.identification || "not recorded" }));
+    $("answer").textContent = d.answer || "No interpretation was recorded.";
+  }
+
+  // ---------- records of the agents ----------
+  function drawTabs() {
+    $("step-tabs").replaceChildren(...S.agents.map((a) => {
+      const b = el("button", { class: "tab", type: "button", role: "tab", "aria-selected": "false", "data-n": a.n, text: a.n + " · " + a.name });
+      b.addEventListener("click", () => selectStep(a.n));
+      return b;
+    }));
+  }
+  function selectStep(n) {
+    step = n;
+    document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(Number(b.dataset.n) === n)));
+    const rec = current.demo.steps[String(n)], body = $("step-body");
+    if (!rec) { body.replaceChildren(el("p", { class: "hint", text: "No record for this step." })); return; }
+    const rows = rec.decisions.map((d) => el("tr", {}, el("td", { class: "field", text: d.field }), el("td", {}, valueNode(d.value)), el("td", { class: "reason", text: d.reason || "" })));
+    const table = el("table", { class: "records" },
+      el("thead", {}, el("tr", {}, el("th", { text: "Field" }), el("th", { text: "Decision" }), el("th", { text: "Reason the agent gave" }))),
+      el("tbody", {}, ...rows));
+    const parts = [el("div", { class: "table-scroll" }, table)];
+    if (rec.evidence.length) {
+      parts.push(el("details", {}, el("summary", { text: "Tool output the agent cites (" + rec.evidence.length + ")" }),
+        el("ul", { class: "plain" }, ...rec.evidence.map((e) => el("li", { text: (e.source ? e.source + ": " : "") + e.result })))));
+    }
+    if (rec.open.length) {
+      parts.push(el("details", {}, el("summary", { text: "Points the agent left open (" + rec.open.length + ")" }),
+        el("ul", { class: "plain" }, ...rec.open.map((o) => el("li", { text: o })))));
+    }
+    body.replaceChildren(...parts);
+  }
+
+  // ---------- chart: the estimate over time ----------
+  function drawEvent() {
+    const ev = current.demo.event, box = $("event-chart");
+    $("event-note").textContent = ev ? ev.note : "";
+    if (!ev || !ev.points.length) { box.replaceChildren(el("p", { class: "hint", text: "The run saved no estimates over time." })); return; }
+    $("event-title").textContent = ev.x_label === "Year" ? "Estimate year by year" : "Estimate by years since adoption";
+    const W = 540, H = 300, m = { l: 52, r: 14, t: 16, b: 40 };
+    const pts = ev.points, xs = pts.map((p) => p.x);
+    const all = pts.flatMap((p) => [p.y, p.low, p.high]).filter((v) => v != null).concat([0]);
+    let lo = Math.min(...all), hi = Math.max(...all); const padY = (hi - lo) * 0.08 || 0.05; lo -= padY; hi += padY;
+    const x0 = Math.min(...xs) - 0.5, x1 = Math.max(...xs) + 0.5;
+    const X = (v) => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = (v) => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Estimates over time of the stored run, in log points" });
+    const ink = INK.text, accent = INK.data, grid = INK.grid;
+
+    const yt = ticks(lo, hi, 5);
+    for (const v of yt.values) {
+      g.append(svg("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: v === 0 ? INK.faint : grid, "stroke-width": 1 }));
+      g.append(svg("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, minus(v.toFixed(yt.digits))));
+    }
+    const everyX = Math.ceil(xs.length / 9);
+    xs.forEach((v, i) => { if (i % everyX === 0) g.append(svg("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle" }, minus(v))); });
+    g.append(svg("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title" }, ev.x_label));
+    const yTitle = svg("text", { x: 13, y: (m.t + H - m.b) / 2, "text-anchor": "middle", class: "axis-title", transform: `rotate(-90 13 ${(m.t + H - m.b) / 2})` }, "Log points");
+    g.append(yTitle);
+
+    if (ev.start != null && ev.start - 0.5 > x0 && ev.start - 0.5 < x1) {
+      const xs0 = X(ev.start - 0.5);
+      g.append(svg("line", { x1: xs0, x2: xs0, y1: m.t, y2: H - m.b, stroke: ink, "stroke-width": 1, "stroke-dasharray": "4 3" }));
+      g.append(svg("text", { x: xs0 + 5, y: m.t + 10 }, ev.x_label === "Year" ? "policy starts" : "adoption"));
+    }
+    if (ev.band) {
+      const withBand = pts.filter((p) => p.low != null && p.high != null);
+      const path = withBand.map((p, i) => (i ? "L" : "M") + X(p.x) + " " + Y(p.high)).join(" ") + " " +
+        withBand.slice().reverse().map((p) => "L" + X(p.x) + " " + Y(p.low)).join(" ") + " Z";
+      g.append(svg("path", { d: path, fill: INK.band }));
+    } else {
+      for (const p of pts) if (p.low != null && p.high != null) g.append(svg("line", { x1: X(p.x), x2: X(p.x), y1: Y(p.low), y2: Y(p.high), stroke: INK.muted, "stroke-width": 1.2 }));
+    }
+    g.append(svg("path", { d: pts.map((p, i) => (i ? "L" : "M") + X(p.x) + " " + Y(p.y)).join(" "), fill: "none", stroke: accent, "stroke-width": 2, "stroke-linejoin": "round" }));
+    const bandW = (W - m.l - m.r) / (x1 - x0);
+    for (const p of pts) {
+      g.append(svg("circle", { cx: X(p.x), cy: Y(p.y), r: 4, fill: accent, stroke: INK.card, "stroke-width": 1.5 }));
+      const hit = svg("rect", { x: X(p.x) - bandW / 2, y: m.t, width: bandW, height: H - m.t - m.b, fill: "transparent", tabindex: 0 });
+      const lines = [ev.x_label === "Year" ? String(p.x) : "Years since adoption: " + minus(p.x), "Estimate " + fixed(p.y, 3)];
+      if (p.low != null && p.high != null) lines.push((ev.band ? "Placebo range " : "±1.96 SE ") + fixed(p.low, 3) + " to " + fixed(p.high, 3));
+      hover(hit, lines);
+      g.append(hit);
+    }
+    box.replaceChildren(g);
+    const note = ev.note ? ev.note.charAt(0).toUpperCase() + ev.note.slice(1) + (/[.!?]$/.test(ev.note) ? "" : ".") : "";
+    $("event-note").textContent = (ev.band ? "Grey band: the range of the placebo estimates of the comparison countries. " : "") + note;
+  }
+
+  // ---------- chart and table: all runs on the policy ----------
+  function drawRuns() {
+    const c = current, r = c.reference, systems = c.counts.map((x) => x.system);
+    $("runs-hint").textContent = "Every attempt of the " + systems.length + " systems on this policy (" + c.counts[0].attempts + " each), in log points. " +
+      "A point is the main estimate of one run" + (c.id === "uk_cps" ? "." : ", reproduced from the recorded design for the agents.");
+    const W = 1060, rowH = 52, m = { l: 232, r: 170, t: 12, b: 42 }, H = m.t + m.b + rowH * systems.length;
+    const values = c.runs.filter((x) => x.estimate != null).map((x) => x.estimate).concat([r.low, r.high, r.estimate, 0]);
+    let lo = Math.min(...values), hi = Math.max(...values); const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+    const X = (v) => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
+    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Estimates of all runs on this policy, by system, with the reference range" });
+    g.append(svg("rect", { x: X(r.low), y: m.t, width: Math.max(1, X(r.high) - X(r.low)), height: H - m.t - m.b, fill: INK.band }));
+    const xt = ticks(lo, hi, 8);
+    for (const v of xt.values) {
+      g.append(svg("line", { x1: X(v), x2: X(v), y1: H - m.b, y2: H - m.b + 5, stroke: INK.faint }));
+      g.append(svg("text", { x: X(v), y: H - m.b + 19, "text-anchor": "middle" }, minus(v.toFixed(xt.digits))));
+    }
+    g.append(svg("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: INK.faint }));
+    g.append(svg("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title" }, "Effect estimate (log points)"));
+    g.append(svg("line", { x1: X(0), x2: X(0), y1: m.t, y2: H - m.b, stroke: INK.faint, "stroke-width": 1 }));
+    g.append(svg("line", { x1: X(r.estimate), x2: X(r.estimate), y1: m.t, y2: H - m.b, stroke: INK.text, "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
+
+    systems.forEach((name, i) => {
+      const cy = m.t + rowH * i + rowH / 2, colour = colourOf(name);
+      if (i) g.append(svg("line", { x1: 0, x2: W, y1: m.t + rowH * i, y2: m.t + rowH * i, stroke: INK.grid }));
+      const label = svg("text", { x: 0, y: cy + 4, class: "row-label" });
+      const words = name.replace("Simple ReAct agent with", "Simple ReAct agent,|with").replace("Simple ReAct agent without", "Simple ReAct agent,|without").split("|");
+      words.forEach((w, k) => label.append(svg("tspan", { x: 0, dy: k === 0 ? (words.length > 1 ? -6 : 0) : 14 }, w)));
+      g.append(label);
+      const mine = c.runs.filter((x) => x.system === name);
+      const dots = mine.filter((x) => x.estimate != null).sort((a, b) => a.estimate - b.estimate);
+      // points that would overlap are stacked around the row's line, in a fixed order
+      const placed = [];
+      for (const d of dots) {
+        const x = X(d.estimate); let level = 0;
+        const taken = placed.filter((p) => Math.abs(p.x - x) < 9.5).map((p) => p.level);
+        while (taken.includes(level)) level = level <= 0 ? -level + 1 : -level;
+        placed.push({ x, level, d });
+      }
+      const spread = Math.min(9.5, (rowH - 12) / Math.max(1, 2 * Math.max(...placed.map((p) => Math.abs(p.level)), 0)));
+      for (const p of placed) {
+        const dot = svg("circle", { cx: p.x, cy: cy + p.level * spread, r: 4.5, fill: colour, stroke: INK.card, "stroke-width": 1.5, tabindex: 0 });
+        const inside = p.d.estimate >= r.low && p.d.estimate <= r.high;
+        hover(dot, [name, "Estimate " + fixed(p.d.estimate, 3), "Distance from the reference " + fixed(Math.abs(p.d.estimate - r.estimate), 3), inside ? "Inside the reference range" : "Outside the reference range"]);
+        g.append(dot);
+      }
+      const missing = mine.length - dots.length;
+      g.append(svg("text", { x: W - m.r + 12, y: cy + 4 }, missing ? missing + " without an estimate" : ""));
+    });
+    $("runs-chart").replaceChildren(g);
+
+    $("runs-key").replaceChildren(
+      el("span", {}, el("i", { class: "k-band" }), "reference range"), el("span", {}, el("i", { class: "k-ref" }), "reference estimate " + fixed(r.estimate, 3)),
+      el("span", {}, el("i", { class: "k-zero" }), "zero"));
+
+    const head = el("tr", {}, ...["System", "Attempts", "Comparable", "Within 0.05", "Within 0.20", "Inside the reference range"].map((t) => el("th", { text: t })));
+    const body = c.counts.map((x) => el("tr", {},
+      el("td", {}, el("span", { class: "swatch", style: "background:" + colourOf(x.system) }), x.system),
+      el("td", { text: x.attempts }), el("td", { text: x.comparable }), el("td", { text: x.within_005 }), el("td", { text: x.within_020 }), el("td", { text: x.in_range })));
+    $("runs-table").replaceChildren(el("thead", {}, head), el("tbody", {}, ...body));
+  }
+
+  function drawFiles() {
+    $("files").replaceChildren(...current.demo.files.map((f) => el("li", {}, el("a", { href: f.href, text: f.name, target: "_blank", rel: "noopener" }), el("span", { text: f.what }))));
+  }
+
+  // ---------- figures ----------
+  function drawGallery() {
+    if (!S.figures.length) { $("figures").hidden = true; document.querySelectorAll('a[href="#figures"]').forEach((a) => { a.hidden = true; }); return; }
+    $("gallery").replaceChildren(...S.figures.map((f) => {
+      const b = el("button", { type: "button" }, el("img", { src: f.file, alt: f.caption, loading: "lazy" }), el("div", { class: "t", text: f.title }), el("div", { class: "c", text: f.caption }));
+      b.addEventListener("click", () => { $("lightbox-img").src = f.file; $("lightbox-img").alt = f.caption; $("lightbox-cap").textContent = f.title + ". " + f.caption; $("lightbox").hidden = false; });
+      return b;
+    }));
+    const close = () => { $("lightbox").hidden = true; };
+    $("lightbox-close").addEventListener("click", close);
+    $("lightbox").addEventListener("click", (e) => { if (e.target === $("lightbox")) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  }
+
+  // ---------- the report, read page by page ----------
+  function openReport(page) {
+    const box = $("reader-pages");
+    if (!box.childElementCount) {
+      box.replaceChildren(...S.report.pages.map((src, i) => el("img", { src, alt: "Page " + (i + 1) + " of the report", id: "report-page-" + (i + 1), loading: i < 2 ? "eager" : "lazy", width: 910, height: 1287 })));
+      if (S.report.pdf) { $("reader-pdf").href = S.report.pdf; $("reader-pdf").hidden = false; }
+    }
+    $("reader").hidden = false;
+    const target = $("report-page-" + page);
+    if (target) target.scrollIntoView({ block: "start" });
+  }
+  document.querySelectorAll("[data-report]").forEach((b) => b.addEventListener("click", () => openReport(Number(b.dataset.report))));
+  // the public copy of the site carries no report and no instructions: nothing on the page points to them
+  if (!S.report) { document.querySelectorAll("[data-report]").forEach((b) => { b.hidden = true; }); $("report").hidden = true; }
+  if (!S.agents[0].prompt) { const hint = document.querySelector("#agents .hint"); hint.textContent = hint.textContent.replace("to see its instructions and what it recorded", "to see what it does and what it recorded"); }
+  $("reader-close").addEventListener("click", () => { $("reader").hidden = true; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("reader").hidden = true; });
+
+  // ---------- the globe: the treated countries and the comparison group of the stored run ----------
+  // Country outlines from Natural Earth (world.js); d3 draws them on a canvas. Without the two
+  // libraries the page works as before and the globe stays empty.
+  const atlas = (window.d3 && window.topojson && window.WORLD) ? topojson.feature(WORLD, WORLD.objects.countries).features : [];
+  const byName = new Map(atlas.map((f) => [f.properties.name, f]));
+  const feature = (panelName) => byName.get(S.atlas_names[panelName] || panelName);
+  const globe = { rotate: [-10, -30], roles: new Map(), timer: null };
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function drawGlobe(canvas, opts) {
+    if (!atlas.length) return;
+    const ratio = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    if (canvas.width !== Math.round(w * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const projection = d3.geoOrthographic().translate(opts.centre(w, h)).scale(opts.radius(w, h)).rotate(globe.rotate).clipAngle(90);
+    const path = d3.geoPath(projection, ctx);
+    canvas._projection = projection;
+    ctx.beginPath(); path({ type: "Sphere" }); ctx.fillStyle = "#3f4a4d"; ctx.fill();
+    ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = "rgba(255,255,255,0.05)"; ctx.lineWidth = 0.6; ctx.stroke();
+    const fills = { treated: INK.data, comparison: "#d8d2ca", sample: "#74817f" };
+    for (const f of atlas) {
+      const role = globe.roles.get(f.properties.name);
+      ctx.beginPath(); path(f);
+      ctx.fillStyle = fills[role] || "#566265"; ctx.fill();
+      ctx.strokeStyle = "#3a4447"; ctx.lineWidth = 0.6; ctx.stroke();
+    }
+    ctx.beginPath(); path({ type: "Sphere" }); ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1; ctx.stroke();
+  }
+  const views = [
+    [$("globe"), { centre: (w, h) => [w / 2, h / 2], radius: (w, h) => Math.min(w, h) * 0.46 }],
+    // on the opening screen the globe is large and stands to the right, behind the text
+    [$("globe-hero"), { centre: (w, h) => [w * 0.76, h * 0.58], radius: (w, h) => Math.max(h * 0.62, 300) }],
+  ];
+  const drawGlobes = () => views.forEach(([canvas, opts]) => drawGlobe(canvas, opts));
+
+  function turnGlobeTo(c) {
+    if (!atlas.length) return;
+    const countries = c.demo.countries;
+    globe.roles = new Map();
+    for (const name of S.sample) { const f = feature(name); if (f) globe.roles.set(f.properties.name, "sample"); }
+    for (const name of countries.comparison) { const f = feature(name); if (f) globe.roles.set(f.properties.name, "comparison"); }
+    for (const name of countries.treated) { const f = feature(name); if (f) globe.roles.set(f.properties.name, "treated"); }
+    globe.names = new Map();
+    for (const name of S.sample.concat(countries.comparison, countries.treated)) { const f = feature(name); if (f) globe.names.set(f.properties.name, name); }
+    // turn to the treated countries
+    const shown = countries.treated.map(feature).filter(Boolean);
+    const [lon, lat] = d3.geoCentroid({ type: "FeatureCollection", features: shown });
+    const target = [-lon, -Math.max(-55, Math.min(55, lat))], from = globe.rotate.slice();
+    if (globe.timer) cancelAnimationFrame(globe.timer);
+    if (calm) { globe.rotate = target; drawGlobes(); return; }
+    const turn = d3.interpolate(from, [from[0] + ((target[0] - from[0] + 540) % 360) - 180, target[1]]), t0 = performance.now();
+    const frame = (now) => {
+      const t = Math.min(1, (now - t0) / 900);
+      globe.rotate = turn(d3.easeCubicInOut(t));
+      drawGlobes();
+      if (t < 1) globe.timer = requestAnimationFrame(frame);
+    };
+    globe.timer = requestAnimationFrame(frame);
+  }
+
+  (function globeControls() {
+    const canvas = $("globe");
+    if (!atlas.length) { $("map").hidden = true; $("globe-hero").hidden = true; return; }
+    let drag = null;
+    canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, rotate: globe.rotate.slice() }; canvas.setPointerCapture(e.pointerId); hideTip(); });
+    canvas.addEventListener("pointerup", () => { drag = null; });
+    canvas.addEventListener("pointercancel", () => { drag = null; });
+    canvas.addEventListener("pointermove", (e) => {
+      if (drag) {
+        if (globe.timer) cancelAnimationFrame(globe.timer);
+        const k = 0.28;
+        globe.rotate = [drag.rotate[0] + (e.clientX - drag.x) * k, Math.max(-80, Math.min(80, drag.rotate[1] - (e.clientY - drag.y) * k))];
+        drawGlobes();
+        return;
+      }
+      // the country under the pointer, if it has a part in the stored run
+      const box = canvas.getBoundingClientRect(), where = canvas._projection && canvas._projection.invert([e.clientX - box.left, e.clientY - box.top]);
+      const hit = where && atlas.find((f) => globe.roles.has(f.properties.name) && d3.geoContains(f, where));
+      if (!hit) { hideTip(); return; }
+      const role = globe.roles.get(hit.properties.name);
+      showTip(e, [globe.names.get(hit.properties.name), role === "treated" ? "Treated" : role === "comparison" ? "Comparison group of the stored run" : "In the analysis sample, not in this run's design"]);
+    });
+    canvas.addEventListener("pointerleave", hideTip);
+    window.addEventListener("resize", drawGlobes);
+  })();
+
+  // ---------- start ----------
+  $("report-meta").textContent = "Fourth report of the agent comparison, working draft. The systems are frozen as " + S.tag + " (commit " + S.commit + ").";
+  $("foot-version").textContent = "Research prototype · stored runs of " + S.tag;
+  $("entry-runs").textContent = S.cases.length + " policies: one stored run of the multi-agent system each, and every attempt of the four systems (" +
+    S.cases.reduce((n, c) => n + c.runs.length, 0) + " attempts).";
+  drawPipeline(); drawCases(); drawGallery();
+  const fromHash = /^#policy-/.test(location.hash) ? location.hash.slice(8).replace(/-/g, "_") : null;
+  const wanted = fromHash || new URLSearchParams(location.search).get("case");
+  selectCase({ uk: "uk_cps" }[wanted] || wanted || "uk_cps", false);
+})();

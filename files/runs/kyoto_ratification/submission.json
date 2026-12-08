@@ -1,0 +1,1111 @@
+{
+  "treated_unit": [
+    "Australia",
+    "Austria",
+    "Belgium",
+    "Bulgaria",
+    "Canada",
+    "Czech Republic",
+    "Denmark",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Hungary",
+    "Ireland",
+    "Italy",
+    "Japan",
+    "Netherlands",
+    "New Zealand",
+    "Norway",
+    "Poland",
+    "Portugal",
+    "Romania",
+    "Russia",
+    "Slovak Republic",
+    "Spain",
+    "Sweden",
+    "Switzerland",
+    "United Kingdom"
+  ],
+  "comparison_group": [
+    "Argentina",
+    "Brazil",
+    "Chile",
+    "China",
+    "Colombia",
+    "India",
+    "Indonesia",
+    "Mexico",
+    "Peru",
+    "Saudi Arabia",
+    "South Africa",
+    "South Korea",
+    "Turkey",
+    "United States"
+  ],
+  "target_horizon": {
+    "kind": "all_post"
+  },
+  "sample": "analysis_sample",
+  "outcome": "four_sectors log",
+  "pre_period": [
+    2000,
+    2000
+  ],
+  "post_period": [
+    2001,
+    2012
+  ],
+  "reference_period": "cohort year before adoption for post-treatment ATTs",
+  "event_study_baseline": "varying pre-adoption base for pseudo-ATTs; last untreated year for post-adoption ATTs",
+  "excluded_years": [],
+  "estimator": "callaway_santanna",
+  "model": "ATT(g,t) = E[change in y | G=g] minus comparison change, covariate-adjusted when selected; simple post-adoption ATT weighted by cohort size",
+  "covariates": [
+    "lgdppc"
+  ],
+  "estimate": -0.1299106194657,
+  "estimate_percent": -12.182608093304,
+  "estimate_unit": "log points",
+  "inference": {
+    "method": "country_multiplier_bootstrap",
+    "standard_error": 0.0586007675243,
+    "p_value": 0.02663158445688,
+    "interval": [
+      -0.2447660132797,
+      -0.01505522565166
+    ]
+  },
+  "pretrend_evidence": "From pretrend_check (never_treated, no exclusions, 2000-2012, analysis sample), treated-minus-comparison differences in mean log emissions relative to the last pre-year were as follows. Cohort 2001 (Czech Republic, Romania): only 2000, normalised to 0, so there is no testable pre-period. Cohort 2002 (22 countries): 2000 = -0.0296, so the treated-control gap widened by about 3% from 2000 to 2001. Cohort 2003 (Switzerland): 2000 = 0.018, 2001 = 0.049. Cohort 2004 (Russia): 2000 = 0.046, 2001 = 0.056, 2002 = 0.028. Cohort 2007 (Australia): 2000 = 0.091, 2001 = 0.120, 2002 = 0.139, 2003 = 0.074, 2004 = 0.050, 2005 = 0.030, 2006 = 0. That is a steady decline of about 2-3.5 log points a year after 2002, consistent with the controls' faster emissions growth (the China/emerging-economy boom). The not_yet_treated run gave almost the same contrasts (2002 cohort: -0.0256), because all treated countries had ratified by 2007. The contrasts are unadjusted and come without standard errors. The longest pre-series, Australia's, shows a trend that diverges from the controls, and the main cohort has only one pre-difference. Flat or small differences could not establish parallel trends anyway.",
+  "balance": "From pretrend_check, last pre-year means (treated vs never-treated comparison): cohort 2001 log outcome 11.55 vs 12.55, GDP per capita 8,431 vs 10,137. Cohort 2002: 11.74 vs 12.54, GDP pc 31,365 vs 10,084. Cohort 2003: 10.66 vs 12.56, GDP pc 74,138 vs 10,122. Cohort 2004: 14.17 vs 12.60, GDP pc 6,370 vs 10,454. Cohort 2007: 12.78 vs 12.74, GDP pc 50,948 vs 11,704. Outside the transition-economy cohorts (2001, 2004), treated countries are 3-7 times richer than the comparison mean. The comparison group is mostly fast-growing middle-income emitters plus the US. Level differences are absorbed by unit fixed effects, but differences in income and growth stage suggest different emission trajectories (an EKC-type divergence).",
+  "robustness_checks": [
+    {
+      "name": "date_placebo_shift1",
+      "falsification": "date_placebo",
+      "threat": "T2",
+      "source_call": "step6_01",
+      "overrides": {
+        "placebo_shift": 1
+      },
+      "estimate": 0.03216355756406,
+      "standard_error": 0.01799447105785,
+      "p_value": 0.07387070757931,
+      "interval": [
+        -0.003104957630165,
+        0.06743207275829
+      ],
+      "unit": "log points",
+      "policy_years_in_fit": false,
+      "hypothetical_dates": "2002 cohort moved to 2001 (22 units), Switzerland 2003 to 2002, Russia 2004 to 2003, Australia 2007 to 2006. Czech Republic and Romania are left out (no year before the moved date). Each cohort contributes one placebo year (2001, 2002, 2003, 2006); the last year used is 2006.",
+      "reason": "Tests T2 and the pre-ratification part of T1. This is the only shift that keeps the 2002 cohort. The result is +3.3%, the opposite sign to the main effect and not significant at 5% (p=0.074). It equals the e=-1 lead in step5_01. It finds no pre-ratification decline that would mimic the effect, but it uses one year and has little power. It does not change the target and does not establish parallel trends.",
+      "fields_changed": {
+        "placebo_shift": 1
+      }
+    },
+    {
+      "name": "date_placebo_shift2",
+      "falsification": "date_placebo",
+      "threat": "T1",
+      "source_call": "step6_10",
+      "overrides": {
+        "placebo_shift": 2
+      },
+      "estimate": -0.0009197143558222,
+      "standard_error": 0.02567561300511,
+      "p_value": 0.9714254539948,
+      "interval": [
+        -0.05124299112682,
+        0.04940356241517
+      ],
+      "unit": "log points",
+      "policy_years_in_fit": false,
+      "hypothetical_dates": "Switzerland 2001 (actual 2003), Russia 2002 (actual 2004), Australia 2005 (actual 2007). Each contributes 2 placebo years. All 24 countries of the 2001 and 2002 cohorts are left out.",
+      "reason": "The placebo is about 0, but it rests on 3 singleton countries and says nothing about the 2002 cohort that drives the ATT.",
+      "fields_changed": {
+        "placebo_shift": 2
+      }
+    },
+    {
+      "name": "cs_no_covariate",
+      "threat": "T1",
+      "source_call": "step6_02",
+      "overrides": {
+        "covariate": "none",
+        "covariate_adjustment": null
+      },
+      "estimate": -0.2473338697876,
+      "standard_error": 0.04481794791726,
+      "p_value": 3.416440998935e-08,
+      "interval": [
+        -0.3351754335664,
+        -0.1594923060087
+      ],
+      "unit": "log points",
+      "reason": "Without GDP adjustment the estimate is -21.9% vs -12.2%. The income adjustment absorbs about half of the raw gap, so the result is very sensitive to how divergent growth paths are handled. The target is the same.",
+      "fields_changed": {
+        "covariate": "none",
+        "covariate_adjustment": null
+      }
+    },
+    {
+      "name": "sun_abraham_no_covariate",
+      "threat": "T7",
+      "source_call": "step6_03",
+      "overrides": {
+        "estimator": "sun_abraham",
+        "covariate": "none",
+        "covariate_adjustment": null
+      },
+      "estimate": -0.2473338697876,
+      "standard_error": 0.04658066122964,
+      "p_value": 1.097472171837e-07,
+      "interval": [
+        -0.3386302881737,
+        -0.1560374514014
+      ],
+      "unit": "log points",
+      "reason": "Sun-Abraham gives the same point estimate as step6_02, and its clustered SE (0.0466) is close to the multiplier-bootstrap SE (0.0448). Inference does not depend on the method among those available, though both rely on 14 control clusters (T7). Compare with step6_02, not with the covariate-adjusted main estimate.",
+      "fields_changed": {
+        "estimator": "sun_abraham",
+        "covariate": "none",
+        "covariate_adjustment": null,
+        "control_group": null
+      }
+    },
+    {
+      "name": "twfe_gdp_linear_unit_trends",
+      "threat": "T1",
+      "source_call": "step6_04",
+      "overrides": {
+        "estimator": "two_way_fixed_effects",
+        "comparison_rule": "all_panel_comparisons",
+        "covariate": "log_gdp_per_capita",
+        "trends": "linear"
+      },
+      "estimate": 0.05817583053945,
+      "standard_error": 0.01676109491005,
+      "p_value": 0.001258228068383,
+      "interval": [
+        0.02430039410216,
+        0.09205126697674
+      ],
+      "unit": "log points",
+      "reason": "With unit linear trends the sign flips to +6.0%. For the 2002 cohort the trends are identified from 2 pre-years, and they absorb a gradually growing effect. Static TWFE with staggered adoption also uses already-treated comparisons, so this is not a clean ATT. Still, the result depends heavily on the counterfactual trend assumed.",
+      "fields_changed": {
+        "estimator": "two_way_fixed_effects",
+        "trends": "linear",
+        "covariate_adjustment": null,
+        "control_group": null
+      }
+    },
+    {
+      "name": "twfe_gdp_no_trends",
+      "threat": "T1",
+      "source_call": "step6_12",
+      "overrides": {
+        "estimator": "two_way_fixed_effects",
+        "comparison_rule": "all_panel_comparisons",
+        "covariate": "log_gdp_per_capita",
+        "trends": "none"
+      },
+      "estimate": -0.1194656764053,
+      "standard_error": 0.03997498817414,
+      "p_value": 0.004774353205773,
+      "interval": [
+        -0.2002581412318,
+        -0.03867321157874
+      ],
+      "unit": "log points",
+      "reason": "This benchmark for step6_04 gives -11.3%, close to the main estimate. The sign flip in step6_04 therefore comes from the unit trends, not from switching estimator.",
+      "fields_changed": {
+        "estimator": "two_way_fixed_effects",
+        "covariate_adjustment": null,
+        "control_group": null
+      }
+    },
+    {
+      "name": "cs_doubly_robust",
+      "threat": "T1",
+      "source_call": "step6_09",
+      "overrides": {
+        "covariate_adjustment": "doubly_robust"
+      },
+      "estimate": -0.08952702105932,
+      "standard_error": 0.04240854368293,
+      "p_value": 0.03476707224701,
+      "interval": [
+        -0.1726462393147,
+        -0.00640780280399
+      ],
+      "unit": "log points",
+      "reason": "Doubly robust gives -8.6%. The Switzerland cells are missing because of lack of overlap (26 of 27 treated enter). Same sign and significant, but smaller, so the outcome-regression extrapolation may overstate the effect.",
+      "fields_changed": {
+        "covariate_adjustment": "doubly_robust"
+      }
+    },
+    {
+      "name": "window_2000_2007",
+      "threat": "T6",
+      "source_call": "step6_05",
+      "overrides": {
+        "years": [
+          2000,
+          2007
+        ]
+      },
+      "estimate": -0.04410597800585,
+      "standard_error": 0.03224966426292,
+      "p_value": 0.1714243312598,
+      "interval": [
+        -0.1073141584747,
+        0.01910220246298
+      ],
+      "unit": "log points",
+      "reason": "Ending before the crisis gives -4.3%, not significant. This changes the target: it drops the 2008-2012 commitment period and late event years. Most of the main effect comes from 2008-2012, when Kyoto binding and the crisis cannot be separated.",
+      "fields_changed": {
+        "years": [
+          2000,
+          2007
+        ]
+      }
+    },
+    {
+      "name": "window_2000_2021",
+      "threat": "T6",
+      "source_call": "step6_14",
+      "overrides": {
+        "years": [
+          2000,
+          2021
+        ]
+      },
+      "estimate": -0.2417648409648,
+      "standard_error": 0.08968392898699,
+      "p_value": 0.007023178985487,
+      "interval": [
+        -0.4175421117714,
+        -0.06598757015828
+      ],
+      "unit": "log points",
+      "reason": "Extending to 2021 gives -21.5%, but this is a different question. It treats post-2012 years as committed after the first period expired and Canada withdrew, and it adds later policies. It is not a check on the target.",
+      "fields_changed": {
+        "years": [
+          2000,
+          2021
+        ]
+      }
+    },
+    {
+      "name": "exclude_transition_economies",
+      "threat": "T4",
+      "source_call": "step6_06",
+      "overrides": {
+        "excluded_units": [
+          "Czech Republic",
+          "Romania",
+          "Bulgaria",
+          "Hungary",
+          "Poland",
+          "Slovak Republic",
+          "Russia"
+        ]
+      },
+      "estimate": -0.09907832197533,
+      "standard_error": 0.06959422777546,
+      "p_value": 0.1545457351558,
+      "interval": [
+        -0.2354805019471,
+        0.03732385799645
+      ],
+      "unit": "log points",
+      "reason": "Without the 7 transition economies the estimate is -9.4% and the interval includes 0. This changes the target population to developed Annex B countries. Part of the main effect comes from restructuring economies with slack targets.",
+      "fields_changed": {
+        "excluded_units": [
+          "Czech Republic",
+          "Romania",
+          "Bulgaria",
+          "Hungary",
+          "Poland",
+          "Slovak Republic",
+          "Russia"
+        ]
+      }
+    },
+    {
+      "name": "exclude_china_india_brazil",
+      "threat": "T5",
+      "source_call": "step6_07",
+      "overrides": {
+        "excluded_units": [
+          "China",
+          "India",
+          "Brazil"
+        ]
+      },
+      "estimate": -0.1414419311164,
+      "standard_error": 0.06753333259685,
+      "p_value": 0.03622420550857,
+      "interval": [
+        -0.2738048307622,
+        -0.009079031470574
+      ],
+      "unit": "log points",
+      "reason": "Dropping the main CDM hosts and fast-growing controls (T5, T1) gives -13.2%, which is stable. This does not rule out leakage or CDM effects on the remaining controls.",
+      "fields_changed": {
+        "excluded_units": [
+          "China",
+          "India",
+          "Brazil"
+        ]
+      }
+    },
+    {
+      "name": "exclude_china",
+      "threat": "T7",
+      "source_call": "step6_13",
+      "overrides": {
+        "excluded_units": [
+          "China"
+        ]
+      },
+      "estimate": -0.1366661001687,
+      "standard_error": 0.05763919074445,
+      "p_value": 0.01773705107773,
+      "interval": [
+        -0.2496368381259,
+        -0.02369536221159
+      ],
+      "unit": "log points",
+      "reason": "Leave-one-out on a high-leverage control: -12.8%, which is stable.",
+      "fields_changed": {
+        "excluded_units": [
+          "China"
+        ]
+      }
+    },
+    {
+      "name": "exclude_united_states",
+      "threat": "T7",
+      "source_call": "step6_11",
+      "overrides": {
+        "excluded_units": [
+          "United States"
+        ]
+      },
+      "estimate": -0.1738358573798,
+      "standard_error": 0.0753684085459,
+      "p_value": 0.02108372980446,
+      "interval": [
+        -0.3215552237018,
+        -0.02611649105769
+      ],
+      "unit": "log points",
+      "reason": "Leave-one-out on the only rich control: -16.0%. Without the US, the counterfactual for rich treated countries is extrapolated from middle-income controls. The size depends on a single cluster.",
+      "fields_changed": {
+        "excluded_units": [
+          "United States"
+        ]
+      }
+    },
+    {
+      "name": "log_per_capita",
+      "threat": "T1",
+      "source_call": "step6_08",
+      "overrides": {
+        "outcome_scale": "log_per_capita"
+      },
+      "estimate": -0.07895711890173,
+      "standard_error": 0.04073309145184,
+      "p_value": 0.05257415781645,
+      "interval": [
+        -0.1587925111263,
+        0.0008782733228433
+      ],
+      "unit": "log points",
+      "reason": "This is the scale check requested in step 1: -7.6% (p=0.053). The scale is comparable in log points but the target is different. About 4.6 log points of the total-emissions effect reflects slower population growth in treated countries, not policy.",
+      "fields_changed": {
+        "outcome_scale": "log_per_capita"
+      }
+    }
+  ],
+  "sensitivity_to_parallel_trends": {
+    "status": "not_available",
+    "explanation": "The tools provide no formal bound on departures from parallel trends; the checks above are alternative specifications, not bounds. Informally: the 2002 cohort has one pre-difference (e=-1: +0.032, SE 0.018), and allowing linear differential trends (step6_04) reverses the sign. A differential trend of about 1-2 log points a year over the 6-8 average post-years would remove the -0.13 estimate, and the pre-period cannot rule out a trend of that size."
+  },
+  "heterogeneity": [
+    {
+      "id": "step5_01/by_years_since_adoption/0",
+      "source_call": "step5_01",
+      "table": "by_years_since_adoption",
+      "file": "step5_01_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": 0.01162083636521782,
+      "unit": "log points",
+      "years_since_adoption": 0,
+      "standard_error": 0.015580844741675584,
+      "cohorts": 5.0,
+      "units": 27.0
+    },
+    {
+      "id": "step5_01/by_years_since_adoption/1",
+      "source_call": "step5_01",
+      "table": "by_years_since_adoption",
+      "file": "step5_01_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": 0.009487984358128856,
+      "unit": "log points",
+      "years_since_adoption": 1,
+      "standard_error": 0.02218876259318895,
+      "cohorts": 5.0,
+      "units": 27.0
+    },
+    {
+      "id": "step5_01/by_years_since_adoption/2",
+      "source_call": "step5_01",
+      "table": "by_years_since_adoption",
+      "file": "step5_01_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.026121909533877136,
+      "unit": "log points",
+      "years_since_adoption": 2,
+      "standard_error": 0.029368064275788433,
+      "cohorts": 5.0,
+      "units": 27.0
+    },
+    {
+      "id": "step5_01/by_years_since_adoption/3",
+      "source_call": "step5_01",
+      "table": "by_years_since_adoption",
+      "file": "step5_01_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.06203682617631564,
+      "unit": "log points",
+      "years_since_adoption": 3,
+      "standard_error": 0.037135712109731135,
+      "cohorts": 5.0,
+      "units": 27.0
+    },
+    {
+      "id": "step5_01/by_years_since_adoption/4",
+      "source_call": "step5_01",
+      "table": "by_years_since_adoption",
+      "file": "step5_01_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.07920995506618697,
+      "unit": "log points",
+      "years_since_adoption": 4,
+      "standard_error": 0.04581762398813342,
+      "cohorts": 5.0,
+      "units": 27.0
+    },
+    {
+      "id": "step5_01/by_years_since_adoption/5",
+      "source_call": "step5_01",
+      "table": "by_years_since_adoption",
+      "file": "step5_01_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.1154136403239566,
+      "unit": "log points",
+      "years_since_adoption": 5,
+      "standard_error": 0.05447758746278624,
+      "cohorts": 5.0,
+      "units": 27.0
+    },
+    {
+      "id": "step5_01/by_years_since_adoption/6",
+      "source_call": "step5_01",
+      "table": "by_years_since_adoption",
+      "file": "step5_01_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.15914070951210843,
+      "unit": "log points",
+      "years_since_adoption": 6,
+      "standard_error": 0.06770784987726039,
+      "cohorts": 4.0,
+      "units": 26.0
+    },
+    {
+      "id": "step5_01/by_years_since_adoption/7",
+      "source_call": "step5_01",
+      "table": "by_years_since_adoption",
+      "file": "step5_01_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.18994681924718734,
+      "unit": "log points",
+      "years_since_adoption": 7,
+      "standard_error": 0.0882111135523959,
+      "cohorts": 4.0,
+      "units": 26.0
+    },
+    {
+      "id": "step5_01/by_years_since_adoption/8",
+      "source_call": "step5_01",
+      "table": "by_years_since_adoption",
+      "file": "step5_01_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.23065093268293926,
+      "unit": "log points",
+      "years_since_adoption": 8,
+      "standard_error": 0.09403189216782634,
+      "cohorts": 4.0,
+      "units": 26.0
+    },
+    {
+      "id": "step5_01/by_years_since_adoption/9",
+      "source_call": "step5_01",
+      "table": "by_years_since_adoption",
+      "file": "step5_01_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.27840724508938186,
+      "unit": "log points",
+      "years_since_adoption": 9,
+      "standard_error": 0.10513095986869965,
+      "cohorts": 3.0,
+      "units": 25.0
+    },
+    {
+      "id": "step5_01/by_years_since_adoption/10",
+      "source_call": "step5_01",
+      "table": "by_years_since_adoption",
+      "file": "step5_01_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.32045710024598184,
+      "unit": "log points",
+      "years_since_adoption": 10,
+      "standard_error": 0.11468319584263727,
+      "cohorts": 2.0,
+      "units": 24.0
+    },
+    {
+      "id": "step5_01/by_years_since_adoption/11",
+      "source_call": "step5_01",
+      "table": "by_years_since_adoption",
+      "file": "step5_01_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.5072269768503914,
+      "unit": "log points",
+      "years_since_adoption": 11,
+      "standard_error": 0.07487670451700273,
+      "cohorts": 1.0,
+      "units": 2.0
+    },
+    {
+      "id": "step5_01/by_cohort/2001",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.1984527203918793,
+      "unit": "log points",
+      "cohort": 2001,
+      "standard_error": 0.03748808176480664,
+      "units": 2.0
+    },
+    {
+      "id": "step5_01/by_cohort/2002",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.12840714967950312,
+      "unit": "log points",
+      "cohort": 2002,
+      "standard_error": 0.06116033654466855,
+      "units": 22.0
+    },
+    {
+      "id": "step5_01/by_cohort/2003",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.024216360494969762,
+      "unit": "log points",
+      "cohort": 2003,
+      "standard_error": 0.07936639923403108,
+      "units": 1.0
+    },
+    {
+      "id": "step5_01/by_cohort/2004",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.18706720603039456,
+      "unit": "log points",
+      "cohort": 2004,
+      "standard_error": 0.02996745276676345,
+      "units": 1.0
+    },
+    {
+      "id": "step5_01/by_cohort/2007",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.006804382241269423,
+      "unit": "log points",
+      "cohort": 2007,
+      "standard_error": 0.05357726807054305,
+      "units": 1.0
+    },
+    {
+      "id": "step7_01/estimate/main",
+      "source_call": "step7_01",
+      "table": "estimate",
+      "file": "step7_01_estimate.csv",
+      "statistic": "policy effect estimate",
+      "estimate": -0.15021923304848528,
+      "unit": "log points",
+      "standard_error": 0.056726606140131516,
+      "p_value": 0.008093921502073,
+      "interval": [
+        -0.2614013380483,
+        -0.03903712804864
+      ]
+    },
+    {
+      "id": "step7_02/estimate/main",
+      "source_call": "step7_02",
+      "table": "estimate",
+      "file": "step7_02_estimate.csv",
+      "statistic": "policy effect estimate",
+      "estimate": -0.06456986272104347,
+      "unit": "log points",
+      "standard_error": 0.06749445103844998,
+      "p_value": 0.3387342469483,
+      "interval": [
+        -0.1968565559127,
+        0.06771683047062
+      ]
+    },
+    {
+      "id": "step7_03/estimate/main",
+      "source_call": "step7_03",
+      "table": "estimate",
+      "file": "step7_03_estimate.csv",
+      "statistic": "policy effect estimate",
+      "estimate": -0.21560038132201886,
+      "unit": "log points",
+      "standard_error": 0.03780465363982652,
+      "p_value": 1.177089122237e-08,
+      "interval": [
+        -0.2896961409041,
+        -0.1415046217399
+      ]
+    },
+    {
+      "id": "step7_04/estimate/main",
+      "source_call": "step7_04",
+      "table": "estimate",
+      "file": "step7_04_estimate.csv",
+      "statistic": "policy effect estimate",
+      "estimate": -0.11968211187819366,
+      "unit": "log points",
+      "standard_error": 0.06942115359957661,
+      "p_value": 0.08470773115501,
+      "interval": [
+        -0.2557450726986,
+        0.0163808489422
+      ]
+    },
+    {
+      "id": "step7_05/estimate/main",
+      "source_call": "step7_05",
+      "table": "estimate",
+      "file": "step7_05_estimate.csv",
+      "statistic": "policy effect estimate",
+      "estimate": -0.0461952612246408,
+      "unit": "log points",
+      "standard_error": 0.07027880531031848,
+      "p_value": 0.510978866303,
+      "interval": [
+        -0.1839391885094,
+        0.09154866606009
+      ]
+    },
+    {
+      "id": "step7_03/by_years_since_adoption/-1",
+      "source_call": "step7_03",
+      "table": "by_years_since_adoption",
+      "file": "step7_03_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": 0.008685972626498478,
+      "unit": "log points",
+      "years_since_adoption": -1,
+      "standard_error": 0.021344371271627253,
+      "cohorts": 2.0,
+      "units": 5.0
+    },
+    {
+      "id": "step7_03/by_years_since_adoption/5",
+      "source_call": "step7_03",
+      "table": "by_years_since_adoption",
+      "file": "step7_03_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.1867023649974545,
+      "unit": "log points",
+      "years_since_adoption": 5,
+      "standard_error": 0.0445580701016687,
+      "cohorts": 3.0,
+      "units": 7.0
+    },
+    {
+      "id": "step7_03/by_years_since_adoption/10",
+      "source_call": "step7_03",
+      "table": "by_years_since_adoption",
+      "file": "step7_03_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.4843986490202842,
+      "unit": "log points",
+      "years_since_adoption": 10,
+      "standard_error": 0.06974282676807297,
+      "cohorts": 2.0,
+      "units": 6.0
+    },
+    {
+      "id": "step7_04/by_years_since_adoption/-1",
+      "source_call": "step7_04",
+      "table": "by_years_since_adoption",
+      "file": "step7_04_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": 0.04555915965255497,
+      "unit": "log points",
+      "years_since_adoption": -1,
+      "standard_error": 0.02164500384054643,
+      "cohorts": 1.0,
+      "units": 14.0
+    },
+    {
+      "id": "step7_04/by_years_since_adoption/5",
+      "source_call": "step7_04",
+      "table": "by_years_since_adoption",
+      "file": "step7_04_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.10631305676729855,
+      "unit": "log points",
+      "years_since_adoption": 5,
+      "standard_error": 0.0657308254025662,
+      "cohorts": 1.0,
+      "units": 14.0
+    },
+    {
+      "id": "step7_04/by_years_since_adoption/10",
+      "source_call": "step7_04",
+      "table": "by_years_since_adoption",
+      "file": "step7_04_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.3113051104802993,
+      "unit": "log points",
+      "years_since_adoption": 10,
+      "standard_error": 0.1306202919908775,
+      "cohorts": 1.0,
+      "units": 14.0
+    },
+    {
+      "id": "step7_05/by_years_since_adoption/5",
+      "source_call": "step7_05",
+      "table": "by_years_since_adoption",
+      "file": "step7_05_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.05347815650374447,
+      "unit": "log points",
+      "years_since_adoption": 5,
+      "standard_error": 0.07216324076575845,
+      "cohorts": 3.0,
+      "units": 6.0
+    },
+    {
+      "id": "step7_05/by_years_since_adoption/10",
+      "source_call": "step7_05",
+      "table": "by_years_since_adoption",
+      "file": "step7_05_by_years_since_adoption.csv",
+      "statistic": "event-time estimate",
+      "estimate": -0.10657674126441737,
+      "unit": "log points",
+      "years_since_adoption": 10,
+      "standard_error": 0.14374906450547398,
+      "cohorts": 1.0,
+      "units": 4.0
+    }
+  ],
+  "interpretation": "Identification is unresolved. Most controls are fast-growing emerging economies, plus the US. The 2002 cohort has one pre-year, anticipation since the 1997 signing cannot be tested, and 2008–2012 overlaps the financial crisis and the EU ETS. The main estimate (step5_01) is −0.130 log points (about −12%), bootstrap SE 0.059, 95% CI [−0.245, −0.015], p=0.027. The one-year placebo (step6_01) gives +0.032 (CI [−0.003, 0.067]): no decline before ratification, but low power. Checks with the same target change the size: −0.247 without the GDP adjustment, −0.090 doubly robust, and +0.058 with unit linear trends, which assume a different counterfactual and use policy years in the fit. The 2000–2007 window (−0.044) and the subgroups answer other questions. Neither a direction nor a size stands as the effect of the policy. The analysis does not establish that Kyoto commitments lowered emissions. The −12% holds only if trends are parallel after the GDP adjustment.",
+  "published_estimates_cited": [],
+  "code_files": [
+    "/workspace/tools/common.R",
+    "/workspace/tools/cohort_design.R",
+    "/workspace/tools/estimate_staggered.R",
+    "/workspace/tools/inspect_data.R",
+    "/workspace/output/tool_log.jsonl"
+  ],
+  "decision_record_file": "/workspace/output/decision_record.md",
+  "main_call_arguments": {
+    "sample": "analysis_sample",
+    "treatment_column": "adoption_year",
+    "policy_year": null,
+    "years": [
+      2000,
+      2012
+    ],
+    "outcome_sector": "four_sectors",
+    "outcome_scale": "log",
+    "excluded_units": [],
+    "estimator": "callaway_santanna",
+    "covariate": "log_gdp_per_capita",
+    "trends": "none",
+    "covariate_adjustment": "outcome_regression",
+    "target_horizon": {
+      "kind": "all_post"
+    },
+    "treatment_file": "kyoto_ratification_roster.csv",
+    "control_group": "never_treated"
+  },
+  "comparison_rule": "never_treated",
+  "main_result": {
+    "estimate": -0.1299106194657,
+    "estimate_unit": "log points",
+    "estimate_percent": -12.182608093304,
+    "standard_error": 0.0586007675243,
+    "p_value": 0.02663158445688,
+    "interval": [
+      -0.2447660132797,
+      -0.01505522565166
+    ],
+    "first_treatment": 2001,
+    "event_study_baseline": "varying pre-adoption base for pseudo-ATTs; last untreated year for post-adoption ATTs",
+    "reference_period": "cohort year before adoption for post-treatment ATTs",
+    "treated_unit": [
+      "Australia",
+      "Austria",
+      "Belgium",
+      "Bulgaria",
+      "Canada",
+      "Czech Republic",
+      "Denmark",
+      "Finland",
+      "France",
+      "Germany",
+      "Greece",
+      "Hungary",
+      "Ireland",
+      "Italy",
+      "Japan",
+      "Netherlands",
+      "New Zealand",
+      "Norway",
+      "Poland",
+      "Portugal",
+      "Romania",
+      "Russia",
+      "Slovak Republic",
+      "Spain",
+      "Sweden",
+      "Switzerland",
+      "United Kingdom"
+    ],
+    "comparison_group": [
+      "Argentina",
+      "Brazil",
+      "Chile",
+      "China",
+      "Colombia",
+      "India",
+      "Indonesia",
+      "Mexico",
+      "Peru",
+      "Saudi Arabia",
+      "South Africa",
+      "South Korea",
+      "Turkey",
+      "United States"
+    ],
+    "cohorts": [
+      {
+        "country": "Argentina",
+        "g": 0
+      },
+      {
+        "country": "Brazil",
+        "g": 0
+      },
+      {
+        "country": "Chile",
+        "g": 0
+      },
+      {
+        "country": "China",
+        "g": 0
+      },
+      {
+        "country": "Colombia",
+        "g": 0
+      },
+      {
+        "country": "India",
+        "g": 0
+      },
+      {
+        "country": "Indonesia",
+        "g": 0
+      },
+      {
+        "country": "Mexico",
+        "g": 0
+      },
+      {
+        "country": "Peru",
+        "g": 0
+      },
+      {
+        "country": "Saudi Arabia",
+        "g": 0
+      },
+      {
+        "country": "South Africa",
+        "g": 0
+      },
+      {
+        "country": "South Korea",
+        "g": 0
+      },
+      {
+        "country": "Turkey",
+        "g": 0
+      },
+      {
+        "country": "United States",
+        "g": 0
+      },
+      {
+        "country": "Czech Republic",
+        "g": 2001
+      },
+      {
+        "country": "Romania",
+        "g": 2001
+      },
+      {
+        "country": "Austria",
+        "g": 2002
+      },
+      {
+        "country": "Belgium",
+        "g": 2002
+      },
+      {
+        "country": "Bulgaria",
+        "g": 2002
+      },
+      {
+        "country": "Canada",
+        "g": 2002
+      },
+      {
+        "country": "Denmark",
+        "g": 2002
+      },
+      {
+        "country": "Finland",
+        "g": 2002
+      },
+      {
+        "country": "France",
+        "g": 2002
+      },
+      {
+        "country": "Germany",
+        "g": 2002
+      },
+      {
+        "country": "Greece",
+        "g": 2002
+      },
+      {
+        "country": "Hungary",
+        "g": 2002
+      },
+      {
+        "country": "Ireland",
+        "g": 2002
+      },
+      {
+        "country": "Italy",
+        "g": 2002
+      },
+      {
+        "country": "Japan",
+        "g": 2002
+      },
+      {
+        "country": "Netherlands",
+        "g": 2002
+      },
+      {
+        "country": "New Zealand",
+        "g": 2002
+      },
+      {
+        "country": "Norway",
+        "g": 2002
+      },
+      {
+        "country": "Poland",
+        "g": 2002
+      },
+      {
+        "country": "Portugal",
+        "g": 2002
+      },
+      {
+        "country": "Slovak Republic",
+        "g": 2002
+      },
+      {
+        "country": "Spain",
+        "g": 2002
+      },
+      {
+        "country": "Sweden",
+        "g": 2002
+      },
+      {
+        "country": "United Kingdom",
+        "g": 2002
+      },
+      {
+        "country": "Switzerland",
+        "g": 2003
+      },
+      {
+        "country": "Russia",
+        "g": 2004
+      },
+      {
+        "country": "Australia",
+        "g": 2007
+      }
+    ],
+    "target_horizon": {
+      "kind": "all_post"
+    },
+    "treated_entering": 27,
+    "equation": "ATT(g,t) = E[change in y | G=g] minus comparison change, covariate-adjusted when selected; simple post-adoption ATT weighted by cohort size"
+  },
+  "estimation_sample": "Sample: 41 units (27 treated within the window in 5 cohorts; 14 not treated within the window), years 2000 to 2012, 533 rows",
+  "identification_unresolved": true,
+  "identification_after_checks": "unresolved",
+  "return_used": false,
+  "comparison_group_after_return": null,
+  "steps_completed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "stopped": ""
+}

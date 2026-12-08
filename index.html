@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Climate Policy Agents</title>
+<meta name="claude:search" content="Climate Policy Agents is the page of a research project on a multi-agent system that estimates the effect of a climate policy on emissions. Pick one of six policies to see its treated and comparison countries on a globe, the stored run of the eight agents with its estimate, design and answer, and every attempt of four systems. Dark slate explorer with a floating bar and a side panel, in the manner of an emissions map.">
+<meta name="description" content="A multi-agent system for the causal evaluation of climate policy: eight agents, three fixed R programs, stored runs on six policies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#explore">Skip to the stored run</a>
+
+<header class="bar" id="bar">
+  <a class="wordmark" href="#top">Climate Policy Agents</a>
+  <label class="field" for="policy-select"><span>Policy</span>
+    <select id="policy-select"></select>
+  </label>
+  <nav aria-label="Main">
+    <a href="#explore">Stored run</a>
+    <a href="#agents">Agents</a>
+    <a href="#runs">All runs</a>
+    <a href="#figures">Figures</a>
+  </nav>
+  <button class="ask" type="button" data-report="1"><i aria-hidden="true"></i>Report</button>
+</header>
+
+<section class="hero" id="top">
+  <canvas class="globe-back" id="globe-hero" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <p class="eyebrow">Causal evaluation of climate policy · Multi-agent system</p>
+    <h1><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" class="dot"/></svg></span>Climate Policy Agents</h1>
+    <p class="lead">Can an eight-agent system help researchers estimate the effect of a climate policy on emissions and judge how much of the observed change can be attributed to the policy?</p>
+    <div class="try">
+      <span id="try-label">Open a policy:</span>
+      <div class="chips" id="cases" role="tablist" aria-labelledby="try-label"></div>
+    </div>
+    <div class="entries">
+      <a class="entry primary" href="#explore">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg></span>
+        <span><strong>Explore the stored runs</strong><small id="entry-runs"></small></span>
+      </a>
+      <button class="entry" type="button" data-report="1">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 4-6"/></svg></span>
+        <span><strong>Read the report</strong><small>A multi-agent system for evaluating climate policies: the four systems on the UK case and five benchmark policies.</small></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <section class="explore" id="explore" aria-labelledby="panel-title">
+    <div class="stage">
+      <div class="map" id="map">
+        <canvas id="globe" role="img" aria-label="Globe with the treated countries and the comparison group of the stored run"></canvas>
+        <ul class="legend" aria-label="Colours of the globe">
+          <li><i class="k-treated"></i>Treated</li>
+          <li><i class="k-comparison"></i>Comparison group of the stored run</li>
+          <li><i class="k-sample"></i>Other countries of the analysis sample</li>
+        </ul>
+        <p class="map-hint">Drag the globe to turn it.</p>
+      </div>
+      <div class="card question-card" id="question-card"></div>
+      <div class="card">
+        <h3>Design recorded by the agents</h3>
+        <dl class="design" id="design"></dl>
+      </div>
+    </div>
+
+    <aside class="panel" aria-label="Stored run">
+      <div class="panel-head">
+        <span>Stored run of the multi-agent system</span>
+        <span class="kind" id="panel-kind"></span>
+      </div>
+      <div class="panel-body">
+        <div class="pills">
+          <button type="button" data-report="1">Report</button>
+          <a href="#files-title">Output files</a>
+        </div>
+        <h2 id="panel-title"></h2>
+        <p class="sub" id="run-line"></p>
+
+        <h3 class="sec"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 19V11M11 19V5M16 19v-6M21 19H3"/></svg></span>Run summary</h3>
+        <div class="tiles" id="tiles"></div>
+
+        <h3 class="sec"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg></span>Track the estimate</h3>
+        <div class="card inset">
+          <h4 id="event-title">Estimate over time</h4>
+          <div class="chart" id="event-chart"></div>
+          <p class="note" id="event-note"></p>
+        </div>
+
+        <h3 class="sec"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6h14v10H10l-5 4z"/></svg></span>Answer of agent 8</h3>
+        <div class="card inset">
+          <p class="badge-line" id="identification"></p>
+          <p class="answer" id="answer"></p>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="band" id="agents" aria-labelledby="agents-title">
+    <h2 class="sec" id="agents-title"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 12h7"/></svg></span>The eight agents</h2>
+    <p class="hint">One agent per step of a difference-in-differences analysis. Each agent reads what the earlier agents recorded, makes the decisions of its own step and records them for the later agents. No agent writes code: three fixed R programs inspect the data, check pre-trends and estimate effects. Click an agent to see its instructions and what it recorded in the stored run.</p>
+    <ol class="pipeline" id="pipeline"></ol>
+    <div class="agent-detail card" id="agent-detail" hidden></div>
+    <div class="card">
+      <h3>Records of the eight agents</h3>
+      <div class="tabs" id="step-tabs" role="tablist" aria-label="Steps"></div>
+      <div id="step-body"></div>
+    </div>
+  </section>
+
+  <section class="band" id="runs" aria-labelledby="runs-title">
+    <h2 class="sec" id="runs-title"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="7" cy="8" r="1.6"/><circle cx="12" cy="14" r="1.6"/><circle cx="17" cy="9" r="1.6"/><path d="M3 20h18"/></svg></span>All runs on this policy</h2>
+    <p class="hint" id="runs-hint"></p>
+    <div class="card">
+      <div class="chart" id="runs-chart"></div>
+      <div class="key" id="runs-key"></div>
+      <div class="table-scroll"><table id="runs-table"></table></div>
+    </div>
+    <div class="card">
+      <h3 id="files-title">Output files of the stored run</h3>
+      <ul class="files" id="files"></ul>
+    </div>
+  </section>
+
+  <section class="band" id="figures" aria-labelledby="figures-title">
+    <h2 class="sec" id="figures-title"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 15l4-4 4 4 3-3 5 5"/></svg></span>Figures of the report</h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section class="band" id="report" aria-labelledby="report-title">
+    <h2 class="sec" id="report-title"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h8l4 4v12H7zM15 4v4h4M10 12h6M10 16h6"/></svg></span>Report</h2>
+    <div class="card report-card">
+      <div>
+        <h3>A multi-agent system for evaluating climate policies</h3>
+        <p>The system is developed on the UK Carbon Price Support and compared with a single-call LLM, a simple ReAct agent and a customized LLM on five benchmark policies. The report asks whether each estimate can be reproduced from the recorded design, how closely it agrees with the reference estimate, and whether the evidence supports the conclusion.</p>
+        <p class="meta" id="report-meta"></p>
+      </div>
+      <div class="report-links">
+        <button class="button" type="button" data-report="1">Read the report</button>
+        <button class="button ghost" type="button" data-report="14">The agents' instructions (appendix)</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="notice" aria-labelledby="notice-title">
+    <h2 class="sec" id="notice-title"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.5"/></svg></span>Notice</h2>
+    <div class="card notice">
+      <p>This is a research prototype and working material of a study that is not yet published. The records shown here were written by language models and by fixed R programs. They may contain errors: check an estimate against the output files before using it.</p>
+      <p>The systems use the country panel of Stechemesser et al. (2024). The reference estimates are adapted from published studies to this panel and were fixed before the runs. The country outlines of the globe are from Natural Earth.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span class="wordmark">Climate Policy Agents</span>
+  <span id="foot-version"></span>
+</footer>
+
+<div class="tooltip" id="tooltip" role="status" hidden></div>
+<div class="lightbox" id="lightbox" hidden>
+  <button class="close" id="lightbox-close" aria-label="Close">×</button>
+  <figure><img id="lightbox-img" alt=""><figcaption id="lightbox-cap"></figcaption></figure>
+</div>
+
+<div class="reader" id="reader" hidden>
+  <div class="reader-bar">
+    <strong>A multi-agent system for evaluating climate policies</strong>
+    <span class="reader-tools"><a id="reader-pdf" href="#" hidden>Open the PDF</a><button class="close" id="reader-close" aria-label="Close the report">×</button></span>
+  </div>
+  <div class="reader-pages" id="reader-pages"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="world.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

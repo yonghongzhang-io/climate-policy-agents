@@ -1,0 +1,9 @@
+quantity,value
+Slope of the treated unit's coefficients over the pre-period (per year),-4.870754007513814e-4
+"Largest year-on-year change of the coefficients in the pre-period, absolute value",0.02300088401842585
+"Median year-on-year change of the coefficients in the pre-period, absolute value",0.012814952153800227
+Average post-period coefficient measured from the last pre-period year,0.09372530513148666
+Breakdown value Mbar,0.8149713294185038
+"Linear trend that would produce the whole estimate, absolute value (per year)",0.012396283450850146
+"Rank correlation among the placebo units, pre-treatment RMSPE and size of the estimate",0.6171654432523997
+"Rank correlation among the placebo units, pre-treatment RMSPE and size of the standardized estimate",-0.007340485601355166

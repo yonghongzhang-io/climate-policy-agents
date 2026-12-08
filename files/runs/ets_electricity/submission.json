@@ -1,0 +1,883 @@
+{
+  "treated_unit": [
+    "Australia",
+    "Austria",
+    "Belgium",
+    "Bulgaria",
+    "Canada",
+    "China",
+    "Czech Republic",
+    "Denmark",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Hungary",
+    "Ireland",
+    "Italy",
+    "Mexico",
+    "Netherlands",
+    "New Zealand",
+    "Norway",
+    "Poland",
+    "Portugal",
+    "Romania",
+    "Slovak Republic",
+    "South Korea",
+    "Spain",
+    "Sweden",
+    "Switzerland",
+    "United Kingdom",
+    "United States"
+  ],
+  "comparison_group": [
+    "Argentina",
+    "Brazil",
+    "Chile",
+    "Colombia",
+    "India",
+    "Indonesia",
+    "Japan",
+    "Peru",
+    "Russia",
+    "Saudi Arabia",
+    "South Africa",
+    "Turkey"
+  ],
+  "target_horizon": {
+    "kind": "all_post"
+  },
+  "sample": "analysis_sample",
+  "outcome": "electricity_heat log_per_capita",
+  "pre_period": [
+    2000,
+    2004
+  ],
+  "post_period": [
+    2005,
+    2021
+  ],
+  "reference_period": "cohort year before adoption for post-treatment ATTs",
+  "event_study_baseline": "varying pre-adoption base for pseudo-ATTs; last untreated year for post-adoption ATTs",
+  "excluded_years": [],
+  "estimator": "callaway_santanna",
+  "model": "ATT(g,t) = E[change in y | G=g] minus comparison change, covariate-adjusted when selected; simple post-adoption ATT weighted by cohort size",
+  "covariates": [
+    "lgdppc"
+  ],
+  "estimate": -0.3600534139262,
+  "estimate_percent": -30.236093856552,
+  "estimate_unit": "log points",
+  "inference": {
+    "method": "country_multiplier_bootstrap",
+    "standard_error": 0.06884991360546,
+    "p_value": 1.699318421304e-07,
+    "interval": [
+      -0.4949967649316,
+      -0.2251100629208
+    ]
+  },
+  "pretrend_evidence": "pretrend_check (no exclusions, not_yet_treated) reports unadjusted differences in mean log per-capita emissions relative to year g-1. Cohort 2005 (18 countries, mostly EU): +0.041 (2000), +0.045, +0.075, +0.058 (2003), 0 (2004). These are small, but treated emissions fall about 6-7 log points relative to comparisons between 2002/03 and 2004, which fits mild anticipation after the 2003 directive or a pre-existing relative decline. Cohort 2007 (Bulgaria, Romania, Canada): about +0.13 to +0.19 in 2000-2003, then near 0 in 2004-2006. Cohort 2008 (Norway): noisy, -0.41 to +0.08. Cohorts 2009 (US: from +0.37 in 2000 falling steadily to +0.08 in 2007), 2010 (NZ: +0.22 to +0.49), 2011 (Switzerland: +0.37 to +0.42 falling to 0.02), 2012 (Australia: +0.43 to +0.54 falling to 0.07) and 2020 (Mexico: +0.61 falling to about 0) all show treated countries already declining strongly relative to comparisons before adoption. Cohort 2014 (China: from -0.57 rising to 0) shows a strong relative increase. Cohort 2015 (Korea) moves between -0.03 and +0.19. With never_treated as the comparison the pattern is the same (cohort 2005: +0.027, +0.084, +0.103, +0.098, 0). Excluding Canada, US, China, Mexico and Australia leaves the 2005 cohort at +0.053 to +0.092 and does not remove the NZ and Switzerland trends.",
+  "balance": "Last pre-year means, treated vs comparison (pretrend_check, not_yet_treated). Outcome (log kg per person): cohort 2005 7.98 vs 7.21; 2007 8.01 vs 7.15; 2008 5.30 vs 7.30; 2009 8.99 vs 7.25; 2010 7.47 vs 7.22; 2011 5.89 vs 7.38; 2012 9.11 vs 7.29; 2014 8.07 vs 7.34; 2015 8.68 vs 7.27; 2020 6.98 vs 7.22. GDP per capita (USD): 2005 31,165 vs 20,460; 2007 17,417 vs 22,273; 2008 75,624 vs 20,125; 2009 53,854 vs 18,477; 2010 35,252 vs 16,979; 2011 82,027 vs 13,541; 2012 54,108 vs 11,295; 2014 7,056 vs 12,159; 2015 28,095 vs 11,053; 2020 9,820 vs 11,509. Treated cohorts are mostly much richer and more emission-intensive than the comparisons, and the gap widens under never_treated (2005: 31,165 vs 9,037), because the 12 never-adopters are mostly emerging economies, Japan aside.",
+  "robustness_checks": [
+    {
+      "name": "Date placebo: every adoption moved 3 years earlier",
+      "falsification": "date_placebo",
+      "threat": "T1, T2",
+      "source_call": "step6_01",
+      "estimate": -0.02177224898644,
+      "unit": "log points",
+      "standard_error": 0.02238634167587,
+      "interval": [
+        -0.06564867241675,
+        0.02210417444388
+      ],
+      "p_value": 0.330767843675,
+      "policy_years_in_fit": false,
+      "hypothetical_dates": "2005->2002 (18 units), 2007->2004 (3), 2008->2005, 2009->2006, 2010->2007, 2011->2008, 2012->2009, 2014->2011, 2015->2012, 2020->2017",
+      "years_contributing": "Each cohort contributes its 3 years from the moved date up to the year before actual adoption (2005 cohort: 2002-2004; Mexico: 2017-2019). Last year used is 2019; no policy year is in the fit.",
+      "changes_target_or_interpretation": "Neither. The placebo effect is -2.2%, small next to the main -30.2% and not significant, so it gives no sign of a spurious effect in the 3 pre-adoption years. Caveats: the base year for the 2005 cohort is 2001, so most of the 2003 directive/2004 allocation window falls inside the placebo window. That makes it a partial test of anticipation (T2), and it finds none to speak of. It covers only 3 years and cannot rule out a slow divergence that builds up over the 17 post years.",
+      "fields_changed": {
+        "placebo_shift": 3
+      }
+    },
+    {
+      "name": "Date placebo: every adoption moved 5 years earlier",
+      "falsification": "date_placebo",
+      "threat": "T1",
+      "source_call": "step6_15",
+      "estimate": -0.03962391745887,
+      "unit": "log points",
+      "standard_error": 0.03857907778769,
+      "interval": [
+        -0.1152375204795,
+        0.03598968556177
+      ],
+      "p_value": 0.3043813522565,
+      "policy_years_in_fit": false,
+      "hypothetical_dates": "2007->2002, 2008->2003, 2009->2004, 2010->2005, 2011->2006, 2012->2007, 2014->2009, 2015->2010, 2020->2015",
+      "years_contributing": "5 years per cohort before actual adoption. The 2005 cohort (18 EU countries) is left out because there is no year before 2000. 11 treated units.",
+      "changes_target_or_interpretation": "Does not change the target. It covers only the non-EU and later adopters, the cohorts step 2 flagged for strong unadjusted pre-trends. After conditioning on log GDP per capita, their placebo is -3.9% and not significant, so covariate adjustment seems to absorb most of that unadjusted drift. It says nothing about the EU cohort.",
+      "fields_changed": {
+        "placebo_shift": 5
+      }
+    },
+    {
+      "name": "Uncovered outcome: transport CO2 per capita",
+      "falsification": "uncovered_outcome",
+      "threat": "T1, T3, T6",
+      "source_call": "step6_02",
+      "estimate": -0.02544600144923,
+      "unit": "log points",
+      "standard_error": 0.05556691971347,
+      "interval": [
+        -0.1343551628195,
+        0.083463159921
+      ],
+      "p_value": 0.6469996051099,
+      "reason": "Road transport fuel is outside the electricity ETS. Channels considered: (1) Substitution between sectors or fuels: transport electrification was negligible before about 2018, so this is not plausible as a meaningful channel. (2) Prices: higher electricity prices barely affect transport fuel demand, so this is not plausible. (3) Economic activity: an ETS large enough to cut national output could lower freight emissions. This is plausible only weakly, because power costs are a small share of GDP. (4) Policies adopted together with it: EU car CO2 standards (MEPS_T_2009) and biofuel mandates switch on for the same EU countries. This channel is plausible and would push transport emissions down. Because channels (3) and (4) are plausible, transport cannot be expected to be entirely unaffected, and the test is weak: no movement is not by itself proof that the design is valid. The observed null (-2.5%, leads close to 0) does show that the comparison does not produce a general downward drift in adopters' fossil-fuel emissions, which would show up across sectors under T1.",
+      "changes_target_or_interpretation": "Supports the interpretation without changing it. There is no economy-wide spurious decline in adopters relative to the comparisons.",
+      "fields_changed": {
+        "outcome_sector": "transport"
+      }
+    },
+    {
+      "name": "Uncovered outcome: buildings CO2 per capita",
+      "falsification": "uncovered_outcome",
+      "threat": "T1, T3",
+      "source_call": "step6_16",
+      "estimate": -0.193266820717,
+      "unit": "log points",
+      "standard_error": 0.07344383795351,
+      "interval": [
+        -0.3372140979922,
+        -0.04931954344168
+      ],
+      "p_value": 0.008501104332213,
+      "reason": "Direct fuel use in buildings is outside the electricity ETS. Channels considered: (1) Substitution: switching between direct heating fuels and electric or district heat is plausible. Electricity_heat includes district heat, so ETS-driven price changes could move heating demand across sectors in either direction. (2) Prices: a carbon price passed through to electricity and heat prices could change heating choices, which is plausible. (3) Economic activity: weak. (4) Policies adopted together with it: EU appliance labels and MEPS (2009/2013), the buildings energy performance directive and national heating-fuel taxes coincide with the EU cohort, which is plausible and strong. The outcome cannot be expected to be unaffected, so the test is weak. A movement is not by itself evidence against the design.",
+      "changes_target_or_interpretation": "Changes the interpretation and leaves the target unchanged. Adopters' buildings emissions fell by 17.6% relative to comparisons. That fits EU co-policies, warmer winters or broad decarbonisation in rich adopters (T1/T3), which would also be at work in electricity. Part of the -30% electricity estimate may therefore reflect those factors rather than the ETS. The two sectors do not separate the explanations.",
+      "fields_changed": {
+        "outcome_sector": "buildings"
+      }
+    },
+    {
+      "name": "Never-treated comparisons only",
+      "threat": "T1",
+      "source_call": "step6_03",
+      "estimate": -0.3910995611679,
+      "unit": "log points",
+      "standard_error": 0.07171250305338,
+      "interval": [
+        -0.5316534843937,
+        -0.250545637942
+      ],
+      "changes_target_or_interpretation": "No. -32.4% against -30.2% in the main run. The lead at e=-1 is -0.064 (SE 0.031), so there is somewhat more sign of a pre-adoption dip (T2) with this pool.",
+      "fields_changed": {
+        "control_group": "never_treated"
+      }
+    },
+    {
+      "name": "Exclude weak/subnational/reversed adopters (Canada, US, China, Mexico, Australia)",
+      "threat": "T4",
+      "source_call": "step6_04",
+      "estimate": -0.4083724900415,
+      "unit": "log points",
+      "standard_error": 0.07233967126731,
+      "interval": [
+        -0.5501556403789,
+        -0.2665893397041
+      ],
+      "changes_target_or_interpretation": "This narrows the treated population to 24 countries, so the target shifts slightly. The estimate grows to -33.5%, which fits the view that weak treatment dilutes the ATT. The conclusion does not change.",
+      "fields_changed": {
+        "excluded_units": [
+          "Canada",
+          "United States",
+          "China",
+          "Mexico",
+          "Australia"
+        ]
+      }
+    },
+    {
+      "name": "Exclude Japan (Fukushima shock in a comparison)",
+      "threat": "T6",
+      "source_call": "step6_05",
+      "estimate": -0.3522660247516,
+      "unit": "log points",
+      "standard_error": 0.08590021380964,
+      "interval": [
+        -0.5206273500828,
+        -0.1839046994204
+      ],
+      "changes_target_or_interpretation": "No. -29.7%.",
+      "fields_changed": {
+        "excluded_units": [
+          "Japan"
+        ]
+      }
+    },
+    {
+      "name": "Window 2000-2019 (drop COVID years)",
+      "threat": "T6",
+      "source_call": "step6_06",
+      "estimate": -0.3303634696259,
+      "unit": "log points",
+      "standard_error": 0.0642192856644,
+      "interval": [
+        -0.456230956641,
+        -0.2044959826108
+      ],
+      "changes_target_or_interpretation": "This drops post years 2020-21 and makes Mexico a comparison, so the target is a slightly different average with shorter horizons. -28.1%: the conclusion does not change. Because the window ends before 2020 it removes the COVID years. It is not a placebo, since policy years remain in the fit.",
+      "fields_changed": {
+        "years": [
+          2000,
+          2019
+        ]
+      }
+    },
+    {
+      "name": "Exclude Turkey and Russia (electricity trade / leakage neighbours)",
+      "threat": "T5",
+      "source_call": "step6_11",
+      "estimate": -0.3778686182776,
+      "unit": "log points",
+      "standard_error": 0.06889946243585,
+      "interval": [
+        -0.512909083206,
+        -0.2428281533491
+      ],
+      "changes_target_or_interpretation": "No. -31.5%. This only partly addresses spillovers (see open).",
+      "fields_changed": {
+        "excluded_units": [
+          "Turkey",
+          "Russia"
+        ]
+      }
+    },
+    {
+      "name": "No covariate (unconditional parallel trends)",
+      "threat": "T1",
+      "source_call": "step6_07",
+      "estimate": -0.4815399566063,
+      "unit": "log points",
+      "standard_error": 0.06840996303816,
+      "interval": [
+        -0.6156210203448,
+        -0.3474588928678
+      ],
+      "changes_target_or_interpretation": "The interpretation changes in magnitude: -38.2% without the income adjustment. Conditioning on GDP removes about 0.12 log points, so the estimate is sensitive to which comparisons stand in for rich countries.",
+      "fields_changed": {
+        "covariate": "none",
+        "covariate_adjustment": null
+      }
+    },
+    {
+      "name": "CS doubly robust adjustment",
+      "threat": "T1",
+      "source_call": "step6_17",
+      "estimate": -0.4056021900972,
+      "unit": "log points",
+      "standard_error": 0.03533512195691,
+      "interval": [
+        -0.4748577565221,
+        -0.3363466236724
+      ],
+      "changes_target_or_interpretation": "The target changes: 53 of 109 cells are missing (the single-country cohorts 2008-2012: Norway, US, NZ, Switzerland, Australia) and only 27 of 29 treated units enter. -33.3% is close to the main estimate, but it is not a like-for-like comparison.",
+      "fields_changed": {
+        "covariate_adjustment": "doubly_robust"
+      }
+    },
+    {
+      "name": "Imputation estimator (not_yet_treated, no covariate)",
+      "threat": "T1 (estimator choice)",
+      "source_call": "step6_08",
+      "estimate": -0.5448392964424,
+      "unit": "log points",
+      "standard_error": 0.06852284324491,
+      "interval": [
+        -0.6791416013207,
+        -0.4105369915641
+      ],
+      "changes_target_or_interpretation": "Same estimand, with a different counterfactual model and no covariate. -42.0%. Compare it with the no-covariate CS run (-38.2%, step6_07), not with the main run.",
+      "fields_changed": {
+        "estimator": "imputation",
+        "covariate": "none",
+        "covariate_adjustment": null,
+        "control_group": null
+      }
+    },
+    {
+      "name": "Sun-Abraham (never_treated, no covariate)",
+      "threat": "T1 (estimator choice)",
+      "source_call": "step6_10",
+      "estimate": -0.5041324489063,
+      "unit": "log points",
+      "standard_error": 0.06757240741853,
+      "interval": [
+        -0.6365719337953,
+        -0.3716929640173
+      ],
+      "changes_target_or_interpretation": "No. -39.6%, consistent with the other unadjusted estimators.",
+      "fields_changed": {
+        "estimator": "sun_abraham",
+        "covariate": "none",
+        "covariate_adjustment": null,
+        "control_group": null
+      }
+    },
+    {
+      "name": "TWFE with log GDP per capita, no trends",
+      "threat": "T1 (estimator choice)",
+      "source_call": "step6_14",
+      "estimate": -0.2561728662979,
+      "unit": "log points",
+      "standard_error": 0.08538813929611,
+      "interval": [
+        -0.4287487332533,
+        -0.08359699934248
+      ],
+      "changes_target_or_interpretation": "This is a different weighting that includes already-treated comparisons, so with effects that grow over time it is biased toward zero. -22.6%: the same sign, smaller.",
+      "fields_changed": {
+        "estimator": "two_way_fixed_effects",
+        "covariate_adjustment": null,
+        "control_group": null
+      }
+    },
+    {
+      "name": "TWFE with log GDP per capita and linear country trends",
+      "threat": "T1",
+      "source_call": "step6_09",
+      "estimate": 0.01439779925308,
+      "unit": "log points",
+      "standard_error": 0.03764828056558,
+      "interval": [
+        -0.06169221408536,
+        0.09048781259153
+      ],
+      "changes_target_or_interpretation": "This changes the interpretation. Once country-specific linear trends are allowed, the effect disappears (+1.5%, not significant). Two readings are possible. The trends are fitted on all years, including the post period, and the event-study effect grows roughly linearly (about -0.04 to -0.05 per year, step5_01), so the trends can absorb a real dynamic effect. Or the main estimate partly reflects adopters' continuing linear divergence. The panel cannot tell these apart. The result is robust to sample, comparison pool and estimator, but not to allowing linear differential trends.",
+      "fields_changed": {
+        "estimator": "two_way_fixed_effects",
+        "trends": "linear",
+        "covariate_adjustment": null,
+        "control_group": null
+      }
+    },
+    {
+      "name": "All 50 countries",
+      "threat": "sample choice (step 1 request)",
+      "source_call": "step6_12",
+      "estimate": -0.4114760316081,
+      "unit": "log points",
+      "standard_error": 0.08036429304033,
+      "interval": [
+        -0.5689871516101,
+        -0.253964911606
+      ],
+      "changes_target_or_interpretation": "The treated population widens to 37 countries, adding small EU members and Iceland/Croatia. -33.7%: the conclusion does not change.",
+      "fields_changed": {
+        "sample": "all_units"
+      }
+    },
+    {
+      "name": "Per-capita level scale",
+      "threat": "scale choice (step 1 request)",
+      "source_call": "step6_13",
+      "estimate": -1.184842299013,
+      "unit": "t CO2 per capita",
+      "standard_error": 0.2511492839046,
+      "interval": [
+        -1.677085850209,
+        -0.6925987478171
+      ],
+      "changes_target_or_interpretation": "This is a different scale. -1.18 t per person is -35.3% of the treated pre-adoption mean of 3.359 t (tool output), in line with the -30.2% on the log scale. The lead at e=-1 is -0.16 t (SE 0.07), which hints at a pre-adoption dip in levels.",
+      "fields_changed": {
+        "outcome_scale": "per_capita"
+      }
+    }
+  ],
+  "sensitivity_to_parallel_trends": "No formal honest-DiD-type bound (relative magnitude or smoothness restriction) is available in the tool, so this is recorded in open. The checks above are robustness checks, not bounds. Informal reading (my own calculation, not a bound): the CS leads are one-year changes of roughly -0.01 to -0.03 (step5_01, e=-4..-1). If a relative decline of -0.02 per year had continued after adoption, it would add up to about -0.14 to -0.16 log points at the average post horizon (about 7-8 years for the 2005-dominated weights). That would explain roughly half of the -0.36 estimate. The linear-trend TWFE (step6_09, +0.014) is the extreme version of that departure and removes the whole effect. The conclusion that the ETS lowered emissions therefore holds only if post-adoption departures from parallel trends are smaller than about 0.04-0.05 log points per year on average. The 3-year placebo (-0.022 in total over 3 years, step6_01) suggests pre-period drift of under 0.01 per year after GDP adjustment, which would leave most of the effect in place.",
+  "heterogeneity": [
+    {
+      "id": "step5_01/by_cohort/2005",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.44371715017066965,
+      "unit": "log points",
+      "cohort": 2005,
+      "standard_error": 0.061683360181098844,
+      "units": 18.0
+    },
+    {
+      "id": "step5_01/by_cohort/2007",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.39638330954586704,
+      "unit": "log points",
+      "cohort": 2007,
+      "standard_error": 0.09578827216086602,
+      "units": 3.0
+    },
+    {
+      "id": "step5_01/by_cohort/2008",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": 0.689747616960493,
+      "unit": "log points",
+      "cohort": 2008,
+      "standard_error": 0.06881303689281694,
+      "units": 1.0
+    },
+    {
+      "id": "step5_01/by_cohort/2009",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.2829167949924017,
+      "unit": "log points",
+      "cohort": 2009,
+      "standard_error": 0.05631686381812495,
+      "units": 1.0
+    },
+    {
+      "id": "step5_01/by_cohort/2010",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.4747592766624131,
+      "unit": "log points",
+      "cohort": 2010,
+      "standard_error": 0.07029492395280837,
+      "units": 1.0
+    },
+    {
+      "id": "step5_01/by_cohort/2011",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.08143730676032762,
+      "unit": "log points",
+      "cohort": 2011,
+      "standard_error": 0.07462847394840402,
+      "units": 1.0
+    },
+    {
+      "id": "step5_01/by_cohort/2012",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.11681819464810339,
+      "unit": "log points",
+      "cohort": 2012,
+      "standard_error": 0.07601069704195441,
+      "units": 1.0
+    },
+    {
+      "id": "step5_01/by_cohort/2014",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": 0.09373207129750888,
+      "unit": "log points",
+      "cohort": 2014,
+      "standard_error": 0.0306464553776641,
+      "units": 1.0
+    },
+    {
+      "id": "step5_01/by_cohort/2015",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": 0.12471445529309387,
+      "unit": "log points",
+      "cohort": 2015,
+      "standard_error": 0.045951969199142635,
+      "units": 1.0
+    },
+    {
+      "id": "step5_01/by_cohort/2020",
+      "source_call": "step5_01",
+      "table": "by_cohort",
+      "file": "step5_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.16423334890174726,
+      "unit": "log points",
+      "cohort": 2020,
+      "standard_error": 0.018026036358652787,
+      "units": 1.0
+    },
+    {
+      "id": "step7_01/estimate/main",
+      "source_call": "step7_01",
+      "table": "estimate",
+      "file": "step7_01_estimate.csv",
+      "statistic": "policy effect estimate",
+      "estimate": -0.4735131664483824,
+      "unit": "log points",
+      "standard_error": 0.06421893276876044,
+      "p_value": 1.663054392486e-13,
+      "interval": [
+        -0.5993799618008,
+        -0.347646371096
+      ]
+    },
+    {
+      "id": "step7_01/by_cohort/2005",
+      "source_call": "step7_01",
+      "table": "by_cohort",
+      "file": "step7_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.4788025572348223,
+      "unit": "log points",
+      "cohort": 2005,
+      "standard_error": 0.06515131150602457,
+      "units": 18.0
+    },
+    {
+      "id": "step7_01/by_cohort/2007",
+      "source_call": "step7_01",
+      "table": "by_cohort",
+      "file": "step7_01_by_cohort.csv",
+      "statistic": "cohort estimate",
+      "estimate": -0.4195613804266967,
+      "unit": "log points",
+      "cohort": 2007,
+      "standard_error": 0.13384209947516448,
+      "units": 2.0
+    },
+    {
+      "id": "step7_02/estimate/main",
+      "source_call": "step7_02",
+      "table": "estimate",
+      "file": "step7_02_estimate.csv",
+      "statistic": "policy effect estimate",
+      "estimate": -0.06785876475460344,
+      "unit": "log points",
+      "standard_error": 0.17134176035819154,
+      "p_value": 0.6920730486583,
+      "interval": [
+        -0.4036824441044,
+        0.2679649145951
+      ]
+    },
+    {
+      "id": "step7_03/estimate/main",
+      "source_call": "step7_03",
+      "table": "estimate",
+      "file": "step7_03_estimate.csv",
+      "statistic": "policy effect estimate",
+      "estimate": -0.27932252208548475,
+      "unit": "log points",
+      "standard_error": 0.11148767470494181,
+      "p_value": 0.01223089413248,
+      "interval": [
+        -0.4978343492273,
+        -0.06081069494368
+      ]
+    },
+    {
+      "id": "step7_04/estimate/main",
+      "source_call": "step7_04",
+      "table": "estimate",
+      "file": "step7_04_estimate.csv",
+      "statistic": "policy effect estimate",
+      "estimate": -0.0426665155720529,
+      "unit": "log points",
+      "standard_error": 0.06731503518336834,
+      "p_value": 0.5261895732273,
+      "interval": [
+        -0.1746015601495,
+        0.0892685290054
+      ]
+    }
+  ],
+  "interpretation": "Identification remains unresolved. Adopters' buildings CO2, which the ETS does not cover, also fell: -0.193 log points, 95% CI -0.337 to -0.049 (step6_16), and -0.279 for EU adopters (step7_03). This points to EU co-policies or broad decarbonisation in rich countries that the design cannot separate from the ETS. The main estimate (step5_01) is -0.360 log points (about -30%), SE 0.069, 95% CI -0.495 to -0.225. The interval covers sampling error only. The date placebos and the transport check are near zero. Co-policies would push the estimate away from zero, so the -30% size does not stand. EU adopters (-0.474, step7_01) and non-EU adopters (-0.068, CI -0.404 to 0.268, step7_02) are separate targets. Answer: adopters' power-sector emissions per person fell relative to comparisons, which is consistent with a decline caused by the ETS. The analysis does not establish how much the ETS caused.",
+  "published_estimates_cited": [],
+  "code_files": [
+    "/workspace/tools/common.R",
+    "/workspace/tools/cohort_design.R",
+    "/workspace/tools/estimate_staggered.R",
+    "/workspace/tools/inspect_data.R",
+    "/workspace/output/tool_log.jsonl"
+  ],
+  "decision_record_file": "/workspace/output/decision_record.md",
+  "main_call_arguments": {
+    "sample": "analysis_sample",
+    "treatment_column": "adoption_year",
+    "policy_year": null,
+    "years": [
+      2000,
+      2021
+    ],
+    "outcome_sector": "electricity_heat",
+    "outcome_scale": "log_per_capita",
+    "excluded_units": [],
+    "estimator": "callaway_santanna",
+    "covariate": "log_gdp_per_capita",
+    "trends": "none",
+    "covariate_adjustment": "outcome_regression",
+    "target_horizon": {
+      "kind": "all_post"
+    },
+    "treatment_file": "ets_electricity_treatment.csv",
+    "control_group": "not_yet_treated"
+  },
+  "comparison_rule": "not_yet_treated",
+  "main_result": {
+    "estimate": -0.3600534139262,
+    "estimate_unit": "log points",
+    "estimate_percent": -30.236093856552,
+    "standard_error": 0.06884991360546,
+    "p_value": 1.699318421304e-07,
+    "interval": [
+      -0.4949967649316,
+      -0.2251100629208
+    ],
+    "first_treatment": 2005,
+    "event_study_baseline": "varying pre-adoption base for pseudo-ATTs; last untreated year for post-adoption ATTs",
+    "reference_period": "cohort year before adoption for post-treatment ATTs",
+    "treated_unit": [
+      "Australia",
+      "Austria",
+      "Belgium",
+      "Bulgaria",
+      "Canada",
+      "China",
+      "Czech Republic",
+      "Denmark",
+      "Finland",
+      "France",
+      "Germany",
+      "Greece",
+      "Hungary",
+      "Ireland",
+      "Italy",
+      "Mexico",
+      "Netherlands",
+      "New Zealand",
+      "Norway",
+      "Poland",
+      "Portugal",
+      "Romania",
+      "Slovak Republic",
+      "South Korea",
+      "Spain",
+      "Sweden",
+      "Switzerland",
+      "United Kingdom",
+      "United States"
+    ],
+    "comparison_group": [
+      "Argentina",
+      "Brazil",
+      "Chile",
+      "Colombia",
+      "India",
+      "Indonesia",
+      "Japan",
+      "Peru",
+      "Russia",
+      "Saudi Arabia",
+      "South Africa",
+      "Turkey"
+    ],
+    "cohorts": [
+      {
+        "country": "Argentina",
+        "g": 0
+      },
+      {
+        "country": "Brazil",
+        "g": 0
+      },
+      {
+        "country": "Chile",
+        "g": 0
+      },
+      {
+        "country": "Colombia",
+        "g": 0
+      },
+      {
+        "country": "India",
+        "g": 0
+      },
+      {
+        "country": "Indonesia",
+        "g": 0
+      },
+      {
+        "country": "Japan",
+        "g": 0
+      },
+      {
+        "country": "Peru",
+        "g": 0
+      },
+      {
+        "country": "Russia",
+        "g": 0
+      },
+      {
+        "country": "Saudi Arabia",
+        "g": 0
+      },
+      {
+        "country": "South Africa",
+        "g": 0
+      },
+      {
+        "country": "Turkey",
+        "g": 0
+      },
+      {
+        "country": "Austria",
+        "g": 2005
+      },
+      {
+        "country": "Belgium",
+        "g": 2005
+      },
+      {
+        "country": "Czech Republic",
+        "g": 2005
+      },
+      {
+        "country": "Denmark",
+        "g": 2005
+      },
+      {
+        "country": "Finland",
+        "g": 2005
+      },
+      {
+        "country": "France",
+        "g": 2005
+      },
+      {
+        "country": "Germany",
+        "g": 2005
+      },
+      {
+        "country": "Greece",
+        "g": 2005
+      },
+      {
+        "country": "Hungary",
+        "g": 2005
+      },
+      {
+        "country": "Ireland",
+        "g": 2005
+      },
+      {
+        "country": "Italy",
+        "g": 2005
+      },
+      {
+        "country": "Netherlands",
+        "g": 2005
+      },
+      {
+        "country": "Poland",
+        "g": 2005
+      },
+      {
+        "country": "Portugal",
+        "g": 2005
+      },
+      {
+        "country": "Slovak Republic",
+        "g": 2005
+      },
+      {
+        "country": "Spain",
+        "g": 2005
+      },
+      {
+        "country": "Sweden",
+        "g": 2005
+      },
+      {
+        "country": "United Kingdom",
+        "g": 2005
+      },
+      {
+        "country": "Bulgaria",
+        "g": 2007
+      },
+      {
+        "country": "Canada",
+        "g": 2007
+      },
+      {
+        "country": "Romania",
+        "g": 2007
+      },
+      {
+        "country": "Norway",
+        "g": 2008
+      },
+      {
+        "country": "United States",
+        "g": 2009
+      },
+      {
+        "country": "New Zealand",
+        "g": 2010
+      },
+      {
+        "country": "Switzerland",
+        "g": 2011
+      },
+      {
+        "country": "Australia",
+        "g": 2012
+      },
+      {
+        "country": "China",
+        "g": 2014
+      },
+      {
+        "country": "South Korea",
+        "g": 2015
+      },
+      {
+        "country": "Mexico",
+        "g": 2020
+      }
+    ],
+    "target_horizon": {
+      "kind": "all_post"
+    },
+    "treated_entering": 29,
+    "equation": "ATT(g,t) = E[change in y | G=g] minus comparison change, covariate-adjusted when selected; simple post-adoption ATT weighted by cohort size"
+  },
+  "estimation_sample": "Sample: 41 units (29 treated within the window in 10 cohorts; 12 not treated within the window), years 2000 to 2021, 902 rows",
+  "identification_unresolved": true,
+  "identification_after_checks": "unresolved",
+  "return_used": false,
+  "comparison_group_after_return": null,
+  "steps_completed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "stopped": ""
+}

@@ -1,0 +1,688 @@
+{
+  "treated_unit": "Germany",
+  "comparison_group": [
+    "Australia",
+    "Austria",
+    "Bulgaria",
+    "Canada",
+    "Czech Republic",
+    "Denmark",
+    "Finland",
+    "France",
+    "Greece",
+    "Hungary",
+    "Ireland",
+    "Italy",
+    "Netherlands",
+    "New Zealand",
+    "Norway",
+    "Poland",
+    "Portugal",
+    "Romania",
+    "Slovak Republic",
+    "Spain",
+    "Sweden",
+    "United States"
+  ],
+  "outcome": "log_co2_per_capita_four_sectors",
+  "pre_period": [
+    2000,
+    2010
+  ],
+  "post_period": [
+    2011,
+    2021
+  ],
+  "target_horizon": {
+    "kind": "all_post"
+  },
+  "excluded_years": [
+    2020,
+    2021
+  ],
+  "reference_period": "pre_period_mean",
+  "event_study_baseline": "the last pre-period year, 2010, is omitted in the regression; the coefficients are re-centred on the pre-period mean, the reference period of step 3",
+  "model": "log_co2_per_capita_four_sectors ~ D + hdd + cdd | unit effects + year effects; D = 1[unit = Germany] x 1[year in post-period]",
+  "estimator": "two-way fixed effects, OLS (fixest::feols), fixed R code called as a tool",
+  "covariates": [
+    "hdd",
+    "cdd"
+  ],
+  "estimate_log_points": 0.124,
+  "estimate_percent": 13.2,
+  "estimate_unit": "log points",
+  "inference": {
+    "method": "placebo_treated_in_pool; statistic: standardized; statistic_description: For each unit in the 23-unit pool (Germany plus the 22 comparison units from step 2), the statistic is the TWFE DiD coefficient tau_j. It comes from the step 3 specification: log_co2_per_capita_four_sectors, unit and year fixed effects, the degree_days covariate, pre_period_mean reference, pre-period 2000-2010, post-period 2011-2019, 2020-2021 excluded, no weights, no trends. The coefficient is divided by unit j's pre-treatment root mean squared prediction error, which is the root mean square of j's pre-period (2000-2010) gaps against its comparison group around the pre-period mean. The main statistic is |tau_j / RMSPE_pre,j|. The unscaled coefficient tau_j, with its own p-value and interval, is reported by step 5 as supporting evidence.; procedure: Placebo assignments: each of the 22 comparison units (Australia, Austria, Bulgaria, Canada, Czech Republic, Denmark, Finland, France, Greece, Hungary, Ireland, Italy, Netherlands, New Zealand, Norway, Poland, Portugal, Romania, Slovak Republic, Spain, Sweden, United States) takes the treated role in turn, with fictitious treatment from 2011. Its comparison group is the other 21 comparison units plus Germany, because the treated unit stays in the pool. Every comparison keeps the same sample years, outcome, covariate, reference period, exclusions, unweighted equal averaging and adoption year 2011. Only the identity of the 'treated' unit changes. p-value: the rank of Germany's standardized statistic among all 23 statistics (Germany's own included), p = #{j : |s_j| >= |s_DEU|} / 23. The smallest attainable p is 1/23, about 0.043, so p-values are coarse. Interval: test inversion. For each hypothesised effect tau0, the tool subtracts tau0 from Germany's post-2011 outcome and re-runs the whole placebo exercise, with Germany's adjusted series also serving in the placebo units' comparison groups. The interval is the set of tau0 values that are not rejected at the 5% level. That set is nonempty and bounded only if Germany's adjusted statistic can rank first among 23, so the 95% interval sits right at the resolution limit of the test.",
+    "p_value": 0.0435,
+    "interval": [
+      0.0014,
+      0.2392
+    ]
+  },
+  "robustness_checks": [
+    {
+      "name": "date_placebo_2006",
+      "threat": "none",
+      "falsification": "date_placebo",
+      "tests": "False start in 2006 using only pre-policy years. The tool printed baseline years 2000-2005, pseudo-post years 2006-2010 matching the placebo date 2006, and actual policy start 2011, so every fitted year comes before treatment.",
+      "fields_changed": {
+        "pre_period": [
+          2000,
+          2005
+        ],
+        "post_period": [
+          2006,
+          2010
+        ],
+        "excluded_years": [],
+        "placebo_date": 2006
+      },
+      "policy_years_in_fit": false,
+      "estimate": 0.0011,
+      "unit": "log points",
+      "result": "beta 0.0011 (0.1 percent). Raw p 1.000 and standardized p 1.000 (rank 23 of 23). Standardized set -0.0776 to 0.0855. There is no false effect before 2011. The target does not change, and the result supports the design.",
+      "source_call": "step6_01"
+    },
+    {
+      "name": "uncovered_outcome_transport",
+      "threat": "none",
+      "falsification": "uncovered_outcome",
+      "tests": "The same design on log_transport_co2, a sector the phase-out does not cover. It is a total, not per capita, so the 2011 population break does not enter it.",
+      "fields_changed": {
+        "outcome": "log_transport_co2"
+      },
+      "estimate": -0.028,
+      "unit": "log points",
+      "result": "beta -0.0280 (-2.8 percent). Raw p 0.913 and standardized p 0.9565. Raw set -0.3967 to 0.3763. Germany's pre-RMSPE is 0.1251, six times that of the main outcome, so the test has little power.",
+      "reason": "Channels considered: (1) Substitution between sectors or fuels: electrification of road transport was negligible in 2011-2019, so not plausible. (2) Prices: higher wholesale or retail electricity prices hardly touch transport fuel demand, so not plausible. (3) Economic activity: higher power prices could slightly reduce industrial output and freight, which is plausible but second order. (4) Policies adopted together: the EEG, the Energiekonzept and the phase-out target power, not transport, and the EU car CO2 standards are common to the EU comparison units, so not plausible. Transport can therefore be expected to be essentially unaffected. Only the activity channel is weakly plausible, which makes the test somewhat weak. The near-zero result is consistent with the design, but it has little power, given the 0.125 pre-RMSPE and the set of -0.40 to 0.38. It does not by itself validate the design.",
+      "source_call": "step6_02"
+    },
+    {
+      "name": "reference_2010",
+      "threat": "T1",
+      "tests": "Compares the post-period with 2010 alone, the cold, post-recession year.",
+      "fields_changed": {
+        "reference_period": [
+          2010
+        ]
+      },
+      "estimate": 0.102,
+      "unit": "log points",
+      "result": "beta 0.1020 (10.7 percent). Standardized p 0.087 (rank 2), raw p 0.261. The estimate is 0.022 lower than the main one, as expected from the 2010 spike. The sign holds, but it falls just short of the minimum p. The target changes (different baseline), and the conclusion weakens slightly.",
+      "source_call": "step6_03"
+    },
+    {
+      "name": "reference_2006_2008",
+      "threat": "T1",
+      "tests": "Compares the post-period with the mean of 2006-2008, before the recession and the cold 2010.",
+      "fields_changed": {
+        "reference_period": [
+          2006,
+          2007,
+          2008
+        ]
+      },
+      "estimate": 0.1362,
+      "unit": "log points",
+      "result": "beta 0.1362 (14.6 percent). Standardized p 0.0435 (rank 1), set 0.0023 to 0.2617. The estimate is larger, and the conclusion is unchanged.",
+      "source_call": "step6_04"
+    },
+    {
+      "name": "no_covariates",
+      "threat": "T1",
+      "tests": "Drops degree_days, which gives the exact difference of mean changes (step 3 request).",
+      "fields_changed": {
+        "covariates": "none"
+      },
+      "estimate": 0.1198,
+      "unit": "log points",
+      "result": "beta 0.1198 (12.7 percent). Standardized p 0.130 (rank 3), raw p 0.304. The point estimate is stable, but significance depends on the weather adjustment. The conclusion is unchanged on size and weaker on inference.",
+      "source_call": "step6_05"
+    },
+    {
+      "name": "no_grid_neighbours",
+      "threat": "T2",
+      "tests": "Drops Germany's grid neighbours (Austria, Czech Republic, Denmark, France, Netherlands, Poland, Sweden), leaving 15 comparison units.",
+      "fields_changed": {
+        "comparison_group": "15 units without grid neighbours"
+      },
+      "estimate": 0.1248,
+      "unit": "log points",
+      "result": "beta 0.1248 (13.3 percent). Standardized p 0.125 (rank 2 of 16; minimum 0.0625). The point estimate is unchanged, so electricity-trade spillovers to neighbours do not drive it. The conclusion is unchanged on size, and inference is coarser.",
+      "source_call": "step6_06"
+    },
+    {
+      "name": "non_EU_developed_only",
+      "threat": "T2",
+      "tests": "Keeps only Australia, Canada, New Zealand, Norway and the United States, so no comparison unit is in the ETS.",
+      "fields_changed": {
+        "comparison_group": [
+          "Australia",
+          "Canada",
+          "New Zealand",
+          "Norway",
+          "United States"
+        ]
+      },
+      "estimate": 0.075,
+      "unit": "log points",
+      "result": "beta 0.0750 (7.8 percent), about 40 percent smaller than the main estimate. Standardized p 0.1667 (rank 1 of 6, the minimum possible), standardized set 0.0488 to 0.0981 at level 0.8333. This finding disagrees with the main result on size: the estimate is still positive but smaller. A possible reading is that the EU comparison units' emissions fell (an ETS waterbed effect, or shocks common to the EU), which would inflate the main estimate. Five non-EU units are, however, a poor counterfactual for Germany.",
+      "source_call": "step6_07"
+    },
+    {
+      "name": "gdp_population_covariates",
+      "threat": "T3",
+      "tests": "Adds lgdp, lgdp_sq and lpop, which partly absorbs the 2011 population break. GDP may be a bad control.",
+      "fields_changed": {
+        "covariates": "gdp_population"
+      },
+      "estimate": 0.0847,
+      "unit": "log points",
+      "result": "beta 0.0847 (8.8 percent). Standardized p 0.130 (rank 3), raw p 0.435. The drop of 0.039 is larger than the roughly 0.019 population artefact, so it probably also absorbs part of an effect that runs through GDP. The conclusion weakens.",
+      "source_call": "step6_08"
+    },
+    {
+      "name": "level_outcome",
+      "threat": "T3",
+      "tests": "The four-sector outcome in levels (tonnes per capita).",
+      "fields_changed": {
+        "outcome": "co2_per_capita_four_sectors"
+      },
+      "estimate": 0.8695,
+      "unit": "tonnes CO2 per capita",
+      "result": "beta 0.8695 t per person. Standardized p 0.0435 (rank 1), set 0.1313 to 1.6787. The positive and significant standardized result holds. The outcome is still per capita, so the population break is not removed.",
+      "source_call": "step6_09"
+    },
+    {
+      "name": "electricity_heat_total_not_per_capita",
+      "threat": "T3",
+      "tests": "Total electricity and heat CO2 (log kt), which population does not affect.",
+      "fields_changed": {
+        "outcome": "log_electricity_heat_co2"
+      },
+      "estimate": 0.1093,
+      "unit": "log points",
+      "result": "beta 0.1093 (11.6 percent). Standardized p 0.217 (rank 5), raw p 0.609. The positive effect in power sector emissions does not depend on the population denominator, but the noisier sector is not significant.",
+      "source_call": "step6_10"
+    },
+    {
+      "name": "trend_fitted_on_pre_period",
+      "threat": "T4",
+      "tests": "Removes each unit's linear trend fitted over 2000-2010.",
+      "fields_changed": {
+        "trends": "fitted_on_pre_period"
+      },
+      "estimate": 0.1201,
+      "unit": "log points",
+      "result": "beta 0.1201 (12.8 percent). Standardized p 0.087 (rank 2). The estimate is stable, and inference slightly weaker.",
+      "source_call": "step6_11"
+    },
+    {
+      "name": "trend_in_regression",
+      "threat": "T4",
+      "tests": "A linear trend per unit estimated in the regression.",
+      "fields_changed": {
+        "trends": "in_regression"
+      },
+      "estimate": 0.1444,
+      "unit": "log points",
+      "result": "beta 0.1444 (15.5 percent). Raw and standardized p both 0.0435 (rank 1), raw set 0.0081 to 0.2703. The estimate is larger, and the conclusion is unchanged.",
+      "source_call": "step6_12"
+    },
+    {
+      "name": "gdp_population_degree_days",
+      "threat": "T4",
+      "tests": "Adds income and size controls to degree days.",
+      "fields_changed": {
+        "covariates": "gdp_population_degree_days"
+      },
+      "estimate": 0.0913,
+      "unit": "log points",
+      "result": "beta 0.0913 (9.6 percent). Standardized p 0.0435 (rank 1), set 0.0269 to 0.1541. The estimate is smaller but still positive and significant on the standardized statistic.",
+      "source_call": "step6_13"
+    },
+    {
+      "name": "leave_one_out",
+      "threat": "T5",
+      "tests": "Drops each of the 22 comparison units in turn, including Sweden, Spain, Greece, Bulgaria and Poland.",
+      "fields_changed": {
+        "leave_one_out": true
+      },
+      "estimate": null,
+      "range": [
+        0.1111,
+        0.1339
+      ],
+      "unit": "log points",
+      "result": "No single comparison unit drives the estimate. The range is 0.111 to 0.134.",
+      "source_call": "step6_14"
+    },
+    {
+      "name": "electricity_heat_per_capita",
+      "threat": "T6",
+      "tests": "Electricity and heat CO2 per capita only.",
+      "fields_changed": {
+        "outcome": "log_co2_per_capita"
+      },
+      "estimate": 0.1589,
+      "unit": "log points",
+      "result": "beta 0.1589 (17.2 percent). Standardized p 0.087 (rank 2), raw p 0.391. The estimate is larger in the covered sector, consistent with the mechanism, but noisier. The target changes because the sector differs.",
+      "source_call": "step6_15"
+    },
+    {
+      "name": "emission_weights",
+      "threat": "T7",
+      "tests": "Weights each unit by its mean pre-period emissions.",
+      "fields_changed": {
+        "weights": "pre_period_emissions"
+      },
+      "estimate": 0.1249,
+      "unit": "log points",
+      "result": "beta 0.1249 (13.3 percent). Standardized p 0.0435 (rank 1), set 0.0314 to 0.2278. Unchanged.",
+      "source_call": "step6_16"
+    }
+  ],
+  "sensitivity_to_parallel_trends": {
+    "source_call": "step5_01 (repeated in step6_14)",
+    "baseline": "The bound is measured from 2010, the last pre-period year. Its baseline is the average post coefficient relative to 2010, 0.0937 log points, not the main 0.124 (which is relative to the pre-period mean).",
+    "what_bound_measures": "The relative-magnitudes breakdown Mbar: how large the post-2010 drift in Germany's untreated gap may be, as a multiple of the largest pre-period year-on-year change (0.023), before the sign of the estimate is lost. The bound is computed at the point estimates and excludes sampling uncertainty.",
+    "breakdown_Mbar": 0.815,
+    "largest_pre_yearly_change": 0.023,
+    "implied_drift_per_year": "about 0.019 log points per year (0.815 x 0.023)",
+    "linear_trend_explaining_whole_estimate": 0.0124,
+    "comparison": "Germany's own pre-period slope is 0.00044 per year (step 2), or -0.00049 in the event-study coefficients (step6_14), about 25 times smaller than the 0.0124 per year needed. Mbar is below 1, though: a drift smaller than one of the larger pre-period yearly fluctuations would erase the sign. Under the other specifications the breakdown ranges from 0.17 to 0.95; it is 0.26 for the non-EU group (step6_07), 0.23 with gdp_population (step6_08) and 0.35 without covariates (step6_05). The conclusion is therefore fragile to non-linear drift of the size seen in 2007-2010."
+  },
+  "heterogeneity": [
+    {
+      "id": "step5_01/event_study/2011",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": 0.08453821060650309,
+      "unit": "log points",
+      "year": 2011,
+      "period": "post"
+    },
+    {
+      "id": "step5_01/event_study/2012",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": 0.13411237626460482,
+      "unit": "log points",
+      "year": 2012,
+      "period": "post"
+    },
+    {
+      "id": "step5_01/event_study/2013",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": 0.1628497507226083,
+      "unit": "log points",
+      "year": 2013,
+      "period": "post"
+    },
+    {
+      "id": "step5_01/event_study/2014",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": 0.16686127653806887,
+      "unit": "log points",
+      "year": 2014,
+      "period": "post"
+    },
+    {
+      "id": "step5_01/event_study/2015",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": 0.14684679960150046,
+      "unit": "log points",
+      "year": 2015,
+      "period": "post"
+    },
+    {
+      "id": "step5_01/event_study/2016",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": 0.14267752023620486,
+      "unit": "log points",
+      "year": 2016,
+      "period": "post"
+    },
+    {
+      "id": "step5_01/event_study/2017",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": 0.1214134940110214,
+      "unit": "log points",
+      "year": 2017,
+      "period": "post"
+    },
+    {
+      "id": "step5_01/event_study/2018",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": 0.09495062117172999,
+      "unit": "log points",
+      "year": 2018,
+      "period": "post"
+    },
+    {
+      "id": "step5_01/event_study/2019",
+      "source_call": "step5_01",
+      "table": "event_study",
+      "file": "step5_01_event_study.csv",
+      "statistic": "baseline-centred event-study coefficient",
+      "estimate": 0.06428888423120901,
+      "unit": "log points",
+      "year": 2019,
+      "period": "post"
+    },
+    {
+      "id": "step7_01/summary/main",
+      "source_call": "step7_01",
+      "table": "summary",
+      "file": "step7_01_summary.csv",
+      "statistic": "DiD estimate",
+      "estimate": 0.13361703509194817,
+      "unit": "log points",
+      "p": 0.2608695652173913,
+      "ci_low": -0.05396980093937633,
+      "ci_high": 0.31980548667081493,
+      "p_std": 0.043478260869565216,
+      "ci_std_low": 0.05363197258750976,
+      "ci_std_high": 0.20924324935005498,
+      "ci_level": 0.9565217391304348,
+      "se_cluster": 0.020394452550350547
+    },
+    {
+      "id": "step7_02/summary/main",
+      "source_call": "step7_02",
+      "table": "summary",
+      "file": "step7_02_summary.csv",
+      "statistic": "DiD estimate",
+      "estimate": 0.11379192789655096,
+      "unit": "log points",
+      "p": 0.43478260869565216,
+      "ci_low": -0.22948895835676628,
+      "ci_high": 0.426919998315544,
+      "p_std": 0.21739130434782608,
+      "ci_std_low": -0.04063464518740064,
+      "ci_std_high": 0.2669574219744469,
+      "ci_level": 0.9565217391304348,
+      "se_cluster": 0.02894257557830323
+    }
+  ],
+  "interpretation": "Identification remains unresolved. The design cannot separate the phase-out from three things: Germany's concurrent EEG renewable build-out, possible ETS and power-trade spillovers to EU comparison units, and the 2011 census revision of population, which adds about +0.019 log points. If parallel trends hold, the main estimate is 0.124 log points (13.2%) higher four-sector CO2 per capita over 2011-2019. The placebo-inversion interval is 0.001 to 0.239 at the 95.65% level, and p = 0.0435, the smallest value this test can give. A placebo start date of 2006 shows no false effect. Three variants give smaller or less precise estimates that stay positive: no weather covariate, a 2010 reference and non-EU controls only. The evidence points to a rise, but it is fragile, and its size is not established: a drift smaller than one pre-period year-on-year change would remove the sign.",
+  "published_estimates_cited": [],
+  "code_files": [
+    "/workspace/tools/common.R",
+    "/workspace/tools/estimate.R",
+    "/workspace/tools/pretrend_check.R",
+    "/workspace/tools/inspect_data.R",
+    "/workspace/output/tool_log.jsonl"
+  ],
+  "decision_record_file": "/workspace/output/decision_record.md",
+  "sample": "analysis_sample",
+  "estimation_sample": "Treated unit: Germany. Comparison group (22): Australia, Austria, Bulgaria, Canada, Czech Republic, Denmark, Finland, France, Greece, Hungary, Ireland, Italy, Netherlands, New Zealand, Norway, Poland, Portugal, Romania, Slovak Republic, Spain, Sweden, United States.\nSample: analysis_sample (41 of the panel's 50 units).\nPre-period years (11): 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010. Post-period years (9): 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019.\nYears between the first pre-period year and the last post-period year that are not used: none (excluded_years: 2020, 2021).\nRows: 460 (23 units x 20 years), no unit-year missing.\nCovariates enter in the form of the data: hdd and cdd in degree days, lgdp, lgdp_sq and lpop in logs; lhdd and lcdd are not used (lcdd is not finite where cdd is 0).",
+  "main_call_arguments": {
+    "treated_unit": "Germany",
+    "comparison_group": [
+      "Australia",
+      "Austria",
+      "Bulgaria",
+      "Canada",
+      "Czech Republic",
+      "Denmark",
+      "Finland",
+      "France",
+      "Greece",
+      "Hungary",
+      "Ireland",
+      "Italy",
+      "Netherlands",
+      "New Zealand",
+      "Norway",
+      "Poland",
+      "Portugal",
+      "Romania",
+      "Slovak Republic",
+      "Spain",
+      "Sweden",
+      "United States"
+    ],
+    "sample": "analysis_sample",
+    "outcome": "log_co2_per_capita_four_sectors",
+    "pre_period": [
+      2000,
+      2010
+    ],
+    "post_period": [
+      2011,
+      2021
+    ],
+    "excluded_years": [
+      2020,
+      2021
+    ],
+    "covariates": "degree_days",
+    "weights": "none",
+    "trends": "none",
+    "reference_period": "pre_period_mean",
+    "inference": "placebo_treated_in_pool"
+  },
+  "identification_unresolved": true,
+  "identification_after_checks": "unresolved",
+  "return_used": false,
+  "comparison_group_after_return": null,
+  "issues": [
+    {
+      "step": "materials",
+      "field": "pop (Germany)",
+      "request": "Check whether Germany's population series has a level break in 2011, possibly a statistical revision.",
+      "reason": "pop falls 1.84% from 2010 to 2011 and then rises steadily again, which looks like the 2011 census (Zensus) revision, not a real change in population. With a per-capita outcome, this mechanically raises Germany's log outcome by about 0.019 exactly in the treatment year. That biases the estimated phase-out effect upwards.",
+      "raised_by": 1
+    },
+    {
+      "step": "materials",
+      "field": "country_groupings.csv description",
+      "request": "Correct the codebook: the file holds 38 'Developed' units, three of which (Cyprus, Liechtenstein, Monaco) are not in the panel. The codebook says 27.",
+      "reason": "inspect_data() lists 38 units in the file.",
+      "raised_by": 1
+    },
+    {
+      "step": "3",
+      "field": "covariates / reference_period",
+      "request": "Take into account (a) the 2011 break in Germany's population, for example by checking the result with the levels or total-emissions version or with the lpop covariate, and (b) the exceptionally cold year 2010 (hdd 3061) when choosing the reference period. Consider degree_days covariates.",
+      "reason": "Both can move the estimated 2011+ gap in ways unrelated to the phase-out: a population artefact of about +1.9%, and buildings emissions inflated in the last pre-year.",
+      "raised_by": 1
+    },
+    {
+      "step": "2",
+      "field": "parallel_trends",
+      "request": "State the parallel-trends assumption relative to the pre-period mean, (1/11)*sum_{s=2000..2010} Y_s, rather than relative to 2010, or note that the main comparison uses the pre-mean reference and that the 2010-based version applies only to the event study and the [2010] robustness check.",
+      "reason": "Step 3 chooses reference_period pre_period_mean, because step 2 itself shows 2010 is atypical (+0.048). The TWFE tau identifies the ATT under parallel trends relative to the pre-period mean, not relative to 2010.",
+      "raised_by": 3
+    },
+    {
+      "step": "4",
+      "field": "inference",
+      "request": "Note that the interval's level is 0.9565 and that p equals the minimum attainable value of 1/23.",
+      "reason": "Significance rests on Germany ranking first, with Greece close behind (-5.98 against 6.05).",
+      "raised_by": 5
+    },
+    {
+      "step": "6",
+      "field": "robustness_checks (reference_2010)",
+      "request": "A change of reference period does not change the target estimand; the record should describe it as a check of the parallel-trends baseline, not a change of target.",
+      "reason": "The estimand of step 1 is the same; only the baseline against which parallel trends are assumed changes.",
+      "raised_by": 8
+    },
+    {
+      "step": "6",
+      "field": "open (T2 range)",
+      "request": "Do not describe 0.075-0.124 as a plausible range for the effect without stating an assumption that makes it a bound.",
+      "reason": "Alternative point estimates under different comparison groups do not bound the causal effect.",
+      "raised_by": 8
+    }
+  ],
+  "open": [
+    {
+      "step": 1,
+      "point": "There is no treatment file, so which comparison units had a nuclear phase-out (Japan, Switzerland, Belgium, South Korea) rests on outside knowledge, not on the data."
+    },
+    {
+      "step": 1,
+      "point": "The 2011 drop in Germany's population looks like a census revision. Population is not in the four-sector total itself, but it changes the per-capita outcome; no menu option corrects it directly. It limits how far a small positive estimate can be read as a policy effect."
+    },
+    {
+      "step": 1,
+      "point": "Other German policies in the same years (EEG renewable expansion, the coal exit from 2020) confound the phase-out effect. A single-country DiD cannot separate them."
+    },
+    {
+      "step": 2,
+      "point": "No treatment file: the treated or untreated status of comparison units rests on outside knowledge (step 1 notes and this step)."
+    },
+    {
+      "step": 2,
+      "point": "The size of the ETS waterbed effect and of cross-border electricity-trade spillovers cannot be measured with the tools. Dropping neighbours or EU units (T2) only bounds the problem, and the non-EU subset is small (5 units)."
+    },
+    {
+      "step": 2,
+      "point": "No menu option corrects the 2011 population revision directly. Only indirect checks are possible (lpop covariate, level and non-per-capita outcomes)."
+    },
+    {
+      "step": 2,
+      "point": "The concurrent EEG renewable expansion is a German-specific policy in the same years and cannot be separated from the phase-out with this design."
+    },
+    {
+      "step": 3,
+      "point": "The 2011 census break in Germany's population cannot be removed with the menu covariates. The main estimate may be biased upward by up to about 0.019 log points, so step 6 should check it with the level and sector-total outcomes."
+    },
+    {
+      "step": 3,
+      "point": "degree_days enters linearly with one coefficient pooled across countries. If Germany's sensitivity of emissions to weather differs from the pooled slope, the 2010 adjustment is imperfect. Step 6 should report the estimate without covariates as well."
+    },
+    {
+      "step": 3,
+      "point": "Including the covariate means tau is no longer exactly the raw difference of mean changes. The version without covariates gives that exact quantity for comparison."
+    },
+    {
+      "step": 4,
+      "point": "With 23 units the p-value can only take values in steps of 1/23. A 95% interval exists only where Germany's adjusted statistic would rank first, so the interval may be wide or unbounded on one side. A 90% level would be less sensitive to that resolution limit, but the tool's level is not a menu option."
+    },
+    {
+      "step": 4,
+      "point": "Exchangeability is doubtful for a large, rich economy like Germany compared with small comparison economies. No tool offers placebos restricted to similar-sized units or a size-adjusted permutation scheme."
+    },
+    {
+      "step": 4,
+      "point": "Spillovers from Germany to EU and grid-neighbour placebo units (step 2, T2) may contaminate the placebo distribution. Step 6's no-neighbour and non-EU subsets limit the problem only partly, and the 5-unit non-EU subset cannot give a placebo p below 1/6."
+    },
+    {
+      "step": 4,
+      "point": "Germany-specific artefacts are not noise that the permutation test accounts for, so a small p does not separate the phase-out from them: the 2011 population revision and the 2010 cold spike."
+    },
+    {
+      "step": 5,
+      "point": "Mbar 0.815 is below 1: a drift smaller than one largest pre-period yearly change would overturn the sign from the 2010 baseline. Step 6 should run the reference-period and trend checks."
+    },
+    {
+      "step": 5,
+      "point": "The raw-estimate statistic is not significant (p 0.26)."
+    },
+    {
+      "step": 5,
+      "point": "The post path peaks in 2014 and then declines. The population revision, EEG and spillovers are not separated."
+    },
+    {
+      "step": 5,
+      "point": "The tool prints no year-level inference for the event study."
+    },
+    {
+      "step": 6,
+      "point": "T2: the size of the ETS waterbed effect and of electricity-trade spillovers cannot be measured with the tools. The non-EU-only estimate (0.075) is about 40 percent below the main one, so part of the main estimate may come from falling EU comparison emissions, whether through spillovers or shocks common to the EU. The 5-unit group is too small and too dissimilar to settle this. Step 8 should treat 0.075-0.124 as the plausible range."
+    },
+    {
+      "step": 6,
+      "point": "T3: no menu option corrects the 2011 population revision directly. The non-per-capita sector total (0.109) and the lpop covariate (0.085) bound it only indirectly, and no non-per-capita log total of the four sectors is on the menu."
+    },
+    {
+      "step": 6,
+      "point": "T4: the concurrent EEG and other German energy policies cannot be separated from the phase-out with a single-unit DiD. Trend checks rule out only linear drift."
+    },
+    {
+      "step": 6,
+      "point": "T5: leave-one-out printed only the range. The rows for individual dropped units (Sweden, Spain, Greece, Bulgaria, Poland) are in step6_14_leave_one_out.csv and were not printed, so I cite only the range."
+    },
+    {
+      "step": 6,
+      "point": "No synthetic-control or other alternative estimator, and no size-matched placebo pool, is available. Given the doubtful exchangeability of Germany with small economies, this limits the inference."
+    },
+    {
+      "step": 7,
+      "point": "No year-level inference: the event-study coefficients for single years are point estimates only, and the main p-value does not apply to them."
+    },
+    {
+      "step": 7,
+      "point": "No test of the difference between the early and late windows is available, so the apparent decline after 2014 (about 0.02 between windows, about 0.10 from 2014 to 2019) is not statistically established. This limits any claim about how the effect evolves over time."
+    },
+    {
+      "step": 7,
+      "point": "The decline over time cannot be attributed to the phase-out against the EEG renewable expansion, the ETS reform after 2018 or EU-wide trends (step 2 threats T2 and T4)."
+    },
+    {
+      "step": 7,
+      "point": "The 2011 coefficient contains the census population artefact of about +0.019, so the size of the immediate effect is overstated."
+    },
+    {
+      "step": 7,
+      "point": "Group heterogeneity across treated units is impossible with a single treated country. Heterogeneity across sectors is covered only by step 6 checks with different outcomes."
+    },
+    {
+      "step": 8,
+      "point": "Concurrent German policies (EEG, Energiekonzept) and the ETS price rise cannot be separated from the phase-out in this single-unit DiD."
+    },
+    {
+      "step": 8,
+      "point": "The size of ETS and electricity-trade spillovers is not measured; the non-EU check uses only 5 dissimilar units."
+    },
+    {
+      "step": 8,
+      "point": "The 2011 census population revision (+~0.019) cannot be removed with the menu options."
+    },
+    {
+      "step": 8,
+      "point": "The significance of the main estimate depends on the standardized statistic and the degree-days covariate, and the test is at its resolution limit (1/23)."
+    },
+    {
+      "step": 8,
+      "point": "No synthetic control or size-matched placebo pool is available; this limits how far exchangeability can be checked."
+    }
+  ],
+  "steps_completed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "stopped": ""
+}
