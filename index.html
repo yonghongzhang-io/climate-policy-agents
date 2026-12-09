@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Climate Policy Agents</title>
-<meta name="claude:search" content="Climate Policy Agents is the page of a research project on a multi-agent system that estimates the effect of a climate policy on emissions. Pick one of six policies to see its treated and comparison countries on a globe, the stored run of the eight agents with its estimate, design and answer, and every attempt of four systems. Dark slate explorer with a floating bar and a side panel, in the manner of an emissions map.">
+<meta name="claude:search" content="Climate Policy Agents is the page of a research project on a multi-agent system that estimates the effect of a climate policy on emissions. Pick one of six policies to see its treated and comparison countries on a globe, the stored run of the eight agents with its estimate, design and answer, and every attempt of four systems. Black page with thin rules: the title with key figures, the policies as buttons, a dark globe beside the panel of the stored run.">
 <meta name="description" content="A multi-agent system for the causal evaluation of climate policy: eight agents, three fixed R programs, stored runs on six policies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,38 +16,31 @@
 
 <header class="bar" id="bar">
   <a class="wordmark" href="#top">Climate Policy Agents</a>
-  <label class="field" for="policy-select"><span>Policy</span>
-    <select id="policy-select"></select>
-  </label>
   <nav aria-label="Main">
     <a href="#explore">Stored run</a>
     <a href="#agents">Agents</a>
     <a href="#runs">All runs</a>
     <a href="#figures">Figures</a>
   </nav>
+  <label class="field" for="policy-select"><span>Policy</span>
+    <select id="policy-select"></select>
+  </label>
   <button class="ask" type="button" data-report="1"><i aria-hidden="true"></i>Report</button>
 </header>
+<p class="draft">Research prototype and working material of a study that is not yet published. The records shown here were written by language models and by fixed R programs.</p>
 
 <section class="hero" id="top">
   <canvas class="globe-back" id="globe-hero" aria-hidden="true"></canvas>
-  <div class="hero-copy">
-    <p class="eyebrow">Causal evaluation of climate policy · Multi-agent system</p>
-    <h1><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" class="dot"/></svg></span>Climate Policy Agents</h1>
-    <p class="lead">Can an eight-agent system help researchers estimate the effect of a climate policy on emissions and judge how much of the observed change can be attributed to the policy?</p>
-    <div class="try">
-      <span id="try-label">Open a policy:</span>
-      <div class="chips" id="cases" role="tablist" aria-labelledby="try-label"></div>
+  <div class="head">
+    <div>
+      <h1>Climate Policy Agents</h1>
+      <p class="lead">Can an eight-agent system help researchers estimate the effect of a climate policy on emissions and judge how much of the observed change can be attributed to the policy?</p>
     </div>
-    <div class="entries">
-      <a class="entry primary" href="#explore">
-        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg></span>
-        <span><strong>Explore the stored runs</strong><small id="entry-runs"></small></span>
-      </a>
-      <button class="entry" type="button" data-report="1">
-        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 4-6"/></svg></span>
-        <span><strong>Read the report</strong><small>A multi-agent system for evaluating climate policies: the four systems on the UK case and five benchmark policies.</small></span>
-      </button>
-    </div>
+    <dl class="figs" id="figs"></dl>
+  </div>
+  <div class="ctl">
+    <span class="lab" id="try-label">Policy</span>
+    <div class="chips" id="cases" role="tablist" aria-labelledby="try-label"></div>
   </div>
 </section>
 

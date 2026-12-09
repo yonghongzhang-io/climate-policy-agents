@@ -7,9 +7,9 @@
   const SVG = "http://www.w3.org/2000/svg";
   let current = null;       // the policy shown
   let step = 1;             // the agent whose record is shown
-  // The page is dark: the charts take their inks from the stylesheet's palette, and each system keeps
-  // the hue it has in the report, lightened so that it reads on the slate.
-  const INK = { text: "#ece8e4", muted: "#b9c0c0", faint: "#98a2a3", grid: "rgba(255,255,255,0.10)", band: "rgba(255,255,255,0.13)", data: "#56d3dc", card: "#515d60" };
+  // The page is black: the charts take their inks from the stylesheet's palette, and each system keeps
+  // the hue it has in the report, lightened so that it reads on the dark ground.
+  const INK = { text: "#e6ecf1", muted: "#979797", faint: "#747474", grid: "rgba(255,255,255,0.08)", band: "rgba(255,255,255,0.10)", data: "#8fbab8", card: "#0b0b0b" };
   const ON_DARK = { "Single-call LLM": "#84c792", "Simple ReAct agent": "#93bbe3", "Simple ReAct agent without the reporting format": "#e69f88",
     "Simple ReAct agent with the reporting format": "#93bbe3", "Customized LLM": "#b9a0ee", "Multi-agent system": "#ebbb4d" };
   const colourOf = (name) => ON_DARK[name] || "#cfd4d4";
@@ -362,21 +362,28 @@
     const projection = d3.geoOrthographic().translate(opts.centre(w, h)).scale(opts.radius(w, h)).rotate(globe.rotate).clipAngle(90);
     const path = d3.geoPath(projection, ctx);
     canvas._projection = projection;
-    ctx.beginPath(); path({ type: "Sphere" }); ctx.fillStyle = "#3f4a4d"; ctx.fill();
-    ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = "rgba(255,255,255,0.05)"; ctx.lineWidth = 0.6; ctx.stroke();
-    const fills = { treated: INK.data, comparison: "#d8d2ca", sample: "#74817f" };
-    for (const f of atlas) {
-      const role = globe.roles.get(f.properties.name);
-      ctx.beginPath(); path(f);
-      ctx.fillStyle = fills[role] || "#566265"; ctx.fill();
-      ctx.strokeStyle = "#3a4447"; ctx.lineWidth = 0.6; ctx.stroke();
+    // A dark map, as on my GLEAM site: land a step above black with hairline borders, a faint
+    // graticule. The comparison group is shaded in grey-green with a light edge, the treated
+    // countries are filled in ochre, the rest of the analysis sample is a step above the land.
+    ctx.beginPath(); path({ type: "Sphere" }); ctx.fillStyle = "#04070a"; ctx.fill();
+    ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = "#15232c"; ctx.lineWidth = 0.6; ctx.stroke();
+    const fills = { treated: "#dda085", comparison: "#3f6462", sample: "#25313b" };
+    const edges = { treated: "#f1cdb9", comparison: "#7fc0ba", sample: "#3a4753" };
+    for (const pass of [false, true]) {   // the countries of the run last, so that their edges lie on top
+      for (const f of atlas) {
+        const role = globe.roles.get(f.properties.name), marked = role === "treated" || role === "comparison";
+        if (marked !== pass) continue;
+        ctx.beginPath(); path(f);
+        ctx.fillStyle = fills[role] || "#141b22"; ctx.fill();
+        ctx.strokeStyle = edges[role] || "#26313b"; ctx.lineWidth = marked ? 0.9 : 0.6; ctx.stroke();
+      }
     }
-    ctx.beginPath(); path({ type: "Sphere" }); ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); path({ type: "Sphere" }); ctx.strokeStyle = "#2b353f"; ctx.lineWidth = 1; ctx.stroke();
   }
   const views = [
     [$("globe"), { centre: (w, h) => [w / 2, h / 2], radius: (w, h) => Math.min(w, h) * 0.46 }],
-    // on the opening screen the globe is large and stands to the right, behind the text
-    [$("globe-hero"), { centre: (w, h) => [w * 0.76, h * 0.58], radius: (w, h) => Math.max(h * 0.62, 300) }],
+    // behind the title and the key figures the same globe once more, large and to the right
+    [$("globe-hero"), { centre: (w, h) => [w * 0.72, h * 0.66], radius: (w, h) => Math.max(h * 0.82, 280) }],
   ];
   const drawGlobes = () => views.forEach(([canvas, opts]) => drawGlobe(canvas, opts));
 
@@ -434,8 +441,10 @@
   // ---------- start ----------
   $("report-meta").textContent = "Fourth report of the agent comparison, working draft. The systems are frozen as " + S.tag + " (commit " + S.commit + ").";
   $("foot-version").textContent = "Research prototype · stored runs of " + S.tag;
-  $("entry-runs").textContent = S.cases.length + " policies: one stored run of the multi-agent system each, and every attempt of the four systems (" +
-    S.cases.reduce((n, c) => n + c.runs.length, 0) + " attempts).";
+  // the key figures beside the title, counted from the data of the page
+  const figures = [[S.cases.length, "policies, one stored run each"], [S.cases.reduce((n, c) => n + c.runs.length, 0), "attempts of the four systems"],
+    [S.agents.length, "agents, one per step"], [S.sample.length, "countries in the analysis sample"]];
+  $("figs").replaceChildren(...figures.map(([n, label]) => el("div", {}, el("dt", { text: label }), el("dd", { text: String(n) }))));
   drawPipeline(); drawCases(); drawGallery();
   const fromHash = /^#policy-/.test(location.hash) ? location.hash.slice(8).replace(/-/g, "_") : null;
   const wanted = fromHash || new URLSearchParams(location.search).get("case");
