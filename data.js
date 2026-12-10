@@ -4983,7 +4983,7 @@ window.SITE = {
       -0.4949967649316,
       -0.2251100629208
      ],
-     "level": null,
+     "level": 95.0,
      "method": "Bootstrap over countries",
      "standard_error": 0.06884991360546
     },
@@ -7437,7 +7437,7 @@ window.SITE = {
       -0.2798900003049,
       -0.06584424728324
      ],
-     "level": null,
+     "level": 95.0,
      "method": "Bootstrap over countries",
      "standard_error": 0.0546045117946
     },
@@ -9628,7 +9628,7 @@ window.SITE = {
       -0.2171835099735,
       0.04869763298102
      ],
-     "level": null,
+     "level": 95.0,
      "method": "Bootstrap over countries",
      "standard_error": 0.06782806853896
     },
@@ -11957,7 +11957,7 @@ window.SITE = {
       -0.2447660132797,
       -0.01505522565166
      ],
-     "level": null,
+     "level": 95.0,
      "method": "Bootstrap over countries",
      "standard_error": 0.0586007675243
     },

@@ -244,6 +244,10 @@ ul.plain li { margin-bottom: 4px; }
 .design details { margin-top: 3px; }
 .design details summary { color: var(--faint); font-size: 13px; cursor: pointer; }
 .design details pre { margin-top: 6px; }
+.design details.record { margin-top: 0; }
+.design details.record summary { color: var(--sea); font-size: 15px; }
+.design .recorded { margin: 8px 0 0; max-width: 92ch; color: var(--txt); font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
+.design .recorded .check { display: block; margin-top: 3px; color: var(--muted); }
 
 
 /* a chart that stands alone in its card keeps the size it was drawn for */

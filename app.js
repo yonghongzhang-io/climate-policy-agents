@@ -171,6 +171,24 @@
       }
       nodes.push(el("dt", { text: row.label })); nodes.push(dd);
     }
+    // the estimand, the identifying assumptions and the threats as agents 1 and 2 recorded them: folded, the text unchanged
+    const recorded = (n, field) => { const rec = current.demo.steps[String(n)], d = rec && rec.decisions.find((x) => x.field === field); return d && d.value !== "" ? d.value : null; };
+    const words = (v) => (v && typeof v === "object" && "json" in v ? JSON.stringify(v.json, null, 1) : String(v));
+    const folded = (label, summary, ...body) => { nodes.push(el("dt", { text: label })); nodes.push(el("dd", {}, el("details", { class: "record" }, el("summary", { text: summary }), ...body))); };
+    const estimand = recorded(1, "estimand");
+    if (estimand != null) folded("Target estimand", "Show the recorded estimand", el("p", { class: "recorded", text: words(estimand) }));
+    const assumptions = [["Parallel trends", "parallel_trends"], ["Anticipation", "anticipation"], ["Spillovers", "spillovers"]]
+      .map(([name, field]) => [name, recorded(2, field)]).filter(([, v]) => v != null);
+    if (assumptions.length) folded("Identifying assumptions", "Show the recorded assumptions (" + assumptions.map(([name]) => name.toLowerCase()).join(", ") + ")",
+      ...assumptions.map(([name, v]) => el("p", { class: "recorded" }, el("strong", { text: name + ". " }), words(v))));
+    const threats = recorded(2, "threats");
+    if (threats != null) {
+      const list = threats && typeof threats === "object" && Array.isArray(threats.json) && threats.json.every((t) => t && typeof t === "object" && t.threat) ? threats.json : null;
+      folded("Threats to identification", list ? "Show the " + list.length + " recorded threats, each with its check" : "Show the recorded threats",
+        ...(list ? list.map((t) => el("p", { class: "recorded" }, el("strong", { text: (t.id ? t.id + ". " : "") }), String(t.threat),
+          ...(t.check ? [el("span", { class: "check" }, el("em", { text: "Check: " }), String(t.check))] : [])))
+          : [el("p", { class: "recorded", text: words(threats) })]));
+    }
     $("design").replaceChildren(...nodes);
   }
 
@@ -363,7 +381,7 @@
     const ev = current.demo.event, box = $("event-chart");
     $("event-note").textContent = ev ? ev.note : "";
     if (!ev || !ev.points.length) { box.replaceChildren(el("p", { class: "hint", text: "The run saved no estimates over time." })); return; }
-    $("event-title").textContent = ev.x_label === "Year" ? "Estimate year by year" : "Estimate by years since adoption";
+    $("event-title").textContent = ev.x_label === "Year" ? "Event-study estimates by year" : "Event-study estimates by years since adoption";
     const W = 540, H = 300, m = { l: 52, r: 14, t: 16, b: 40 };
     const pts = ev.points, xs = pts.map((p) => p.x);
     const all = pts.flatMap((p) => [p.y, p.low, p.high]).filter((v) => v != null).concat([0]);
