@@ -252,9 +252,12 @@
     $("trend-note").textContent = "Mean of the log of " + x.outcome + " by year, as the difference from the group's own mean over " + x.pre[0] +
       (x.pre[1] > x.pre[0] ? "–" + x.pre[1] : "") + "." + (roster ? " Countries that adopted later are in the treated group in every year." : "") +
       (x.left_out.length ? " Years the run left out: " + x.left_out.join(", ") + "." : "");
-    $("descriptives-hint").textContent = "The data behind the stored run: " + x.outcome + ", " + (roster ? "the " + x.treated.countries + " treated countries" : d.countries.treated[0]) +
-      " and the comparison group of " + x.comparison.countries + " countries, " + x.years[0] + "–" + x.years[x.years.length - 1] +
-      ", from the country panel of Stechemesser et al. (2024).";
+    // "the United Kingdom", "Germany": the names that take an article in a sentence
+    const named = { "United Kingdom": "the United Kingdom", "United States": "the United States", "Netherlands": "the Netherlands" };
+    const treatedName = roster ? x.treated.countries + " treated countries" : (named[d.countries.treated[0]] || d.countries.treated[0]);
+    $("descriptives-hint").textContent = "The analysis uses " + x.outcome + " for " + treatedName + " and " + x.comparison.countries +
+      " comparison countries over the period " + x.years[0] + "–" + x.years[x.years.length - 1] +
+      ", based on the country-level panel data from Stechemesser et al. (2024).";
   }
 
   function drawMeans() {
