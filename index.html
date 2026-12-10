@@ -5,20 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Climate Policy Agents</title>
-<meta name="claude:search" content="Climate Policy Agents is the page of a research project on a multi-agent system that estimates the effect of a climate policy on emissions. Pick one of six policies to see its treated and comparison countries on a globe, the stored run of the eight agents with its estimate, design and answer, and every attempt of four systems. Black page with thin rules: the title with key figures, the policies as buttons, a dark globe beside the panel of the stored run.">
-<meta name="description" content="A multi-agent system for the causal evaluation of climate policy: eight agents, three fixed R programs, stored runs on six policies.">
+<meta name="claude:search" content="Climate Policy Agents is the page of a research project on a multi-agent system that estimates the effect of a climate policy on emissions. Pick one of six policies to see its treated and comparison countries on a globe, the main result of the stored run with its design, descriptives (the outcome by year for the treated and the comparison group, the estimate over time), the robustness checks, and every attempt of four systems. Black page with thin rules: the title and the research question, the policies as buttons, a dark globe beside the panel of the stored run.">
+<meta name="description" content="A multi-agent system for the causal evaluation of climate policy: difference-in-differences estimates of the effect of six climate policies on CO2 emissions, compared with reference estimates.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#explore">Skip to the stored run</a>
+<a class="skip" href="#explore">Skip to the main result</a>
 
 <header class="bar" id="bar">
   <a class="wordmark" href="#top">Climate Policy Agents</a>
   <nav aria-label="Main">
-    <a href="#explore">Stored run</a>
-    <a href="#agents">Agents</a>
+    <a href="#explore">Main result</a>
+    <a href="#descriptives">Descriptives</a>
+    <a href="#robustness">Robustness checks</a>
+    <a href="#agents">Our multi-agent system</a>
     <a href="#runs">All runs</a>
     <a href="#figures">Figures</a>
   </nav>
@@ -36,7 +38,6 @@
       <h1>Climate Policy Agents</h1>
       <p class="lead">Can an eight-agent system help researchers estimate the effect of a climate policy on emissions and judge how much of the observed change can be attributed to the policy?</p>
     </div>
-    <dl class="figs" id="figs"></dl>
   </div>
   <div class="ctl">
     <span class="lab" id="try-label">Policy</span>
@@ -77,17 +78,11 @@
         <h2 id="panel-title"></h2>
         <p class="sub" id="run-line"></p>
 
-        <h3 class="sec"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 19V11M11 19V5M16 19v-6M21 19H3"/></svg></span>Run summary</h3>
-        <div class="tiles" id="tiles"></div>
+        <h3 class="sec">Main result</h3>
+        <p class="result" id="result-line"></p>
+        <table class="kv" id="result-table"></table>
 
-        <h3 class="sec"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg></span>Track the estimate</h3>
-        <div class="card inset">
-          <h4 id="event-title">Estimate over time</h4>
-          <div class="chart" id="event-chart"></div>
-          <p class="note" id="event-note"></p>
-        </div>
-
-        <h3 class="sec"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6h14v10H10l-5 4z"/></svg></span>Answer of agent 8</h3>
+        <h3 class="sec">Interpretation by agent 8</h3>
         <div class="card inset">
           <p class="badge-line" id="identification"></p>
           <p class="answer" id="answer"></p>
@@ -96,9 +91,46 @@
     </aside>
   </section>
 
+  <section class="band" id="descriptives" aria-labelledby="descriptives-title">
+    <h2 class="sec" id="descriptives-title">Descriptives</h2>
+    <p class="hint" id="descriptives-hint"></p>
+    <div class="pair">
+      <div class="card">
+        <h3>Outcome by year, treated and comparison group</h3>
+        <div class="chart" id="trend-chart"></div>
+        <div class="key" id="trend-key"></div>
+        <p class="note" id="trend-note"></p>
+      </div>
+      <div class="card">
+        <h3 id="event-title">Estimate over time</h3>
+        <div class="chart" id="event-chart"></div>
+        <p class="note" id="event-note"></p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Means before and after the policy</h3>
+      <div class="table-scroll"><table class="numbers" id="means-table"></table></div>
+      <p class="note" id="means-note"></p>
+    </div>
+  </section>
+
+  <section class="band" id="robustness" aria-labelledby="robustness-title">
+    <h2 class="sec" id="robustness-title">Robustness checks</h2>
+    <p class="hint">The checks of the stored run. Each check is the main estimate with one part of the design changed, estimated by the same fixed R program. A falsification test (a placebo date, an outcome the policy does not cover) should give an estimate near zero.</p>
+    <div class="card">
+      <div class="chart" id="robust-chart"></div>
+      <div class="key" id="robust-key"></div>
+      <p class="note" id="robust-note"></p>
+    </div>
+    <div class="card">
+      <h3>The checks as agent 6 recorded them</h3>
+      <div class="table-scroll"><table class="records" id="robust-table"></table></div>
+    </div>
+  </section>
+
   <section class="band" id="agents" aria-labelledby="agents-title">
-    <h2 class="sec" id="agents-title"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 12h7"/></svg></span>The eight agents</h2>
-    <p class="hint">One agent per step of a difference-in-differences analysis. Each agent reads what the earlier agents recorded, makes the decisions of its own step and records them for the later agents. No agent writes code: three fixed R programs inspect the data, check pre-trends and estimate effects. Click an agent to see its instructions and what it recorded in the stored run.</p>
+    <h2 class="sec" id="agents-title">Our multi-agent system</h2>
+    <p class="hint">Our multi-agent system maps the difference-in-differences process onto a multi-agent framework: one agent per step of the analysis. Each agent reads what the earlier agents recorded, makes the decisions of its own step and records them for the later agents. The agents do not write the estimation code themselves: they call three fixed R programs, which inspect the data, check pre-trends and estimate effects. Click an agent to see its instructions and what it recorded in the stored run.</p>
     <ol class="pipeline" id="pipeline"></ol>
     <div class="agent-detail card" id="agent-detail" hidden></div>
     <div class="card">

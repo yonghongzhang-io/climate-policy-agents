@@ -547,7 +547,9 @@ window.SITE = {
       -0.486,
       -0.114
      ],
-     "level": 95.0
+     "level": 95.0,
+     "method": "placebo treated in pool",
+     "standard_error": null
     },
     "identification": "unresolved",
     "identification_reason": "Same as step 2 (unresolved). The checks support parallel trends against the EU-19: no pseudo-effect at the 2007 placebo date (step6_01), none in transport (step6_02), and stability under leave-one-out (step6_07), detrending (step6_11) and dropping the 2011-2012 announcement years (step6_03). The threat behind step 2's judgement, other UK-only power policies (T1), is still open. The timing evidence (short_post_2013_2014 / step6_15; step7_01 vs step7_02; step5_01 event study) shows no effect in 2013-2014 and the whole effect from 2015 on, when the LCPD closures coincide with the CPS rate rise. This keeps the design from attributing the gap to the CPS alone. The interconnector spillovers (T3) and the EU ETS waterbed (T4) also remain.",
@@ -2283,7 +2285,321 @@ window.SITE = {
       "Spain",
       "Sweden"
      ]
-    }
+    },
+    "descriptives": {
+     "outcome": "CO2 emissions from electricity and heat",
+     "years": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019
+     ],
+     "pre": [
+      2000,
+      2012
+     ],
+     "post": [
+      2013,
+      2019
+     ],
+     "left_out": [],
+     "treated": {
+      "countries": 1,
+      "by_year": [
+       12.148545043102622,
+       12.193326438533882,
+       12.163604495891825,
+       12.222272368841884,
+       12.215981837339124,
+       12.224633737302725,
+       12.264521339048391,
+       12.247634265803853,
+       12.196333416833378,
+       12.061389264845742,
+       12.085597147143178,
+       12.029156455650543,
+       12.1140963341356,
+       12.03328164857509,
+       11.881684292819259,
+       11.719015352329365,
+       11.504197461076593,
+       11.38091494150054,
+       11.299010245898728,
+       11.185841434075098
+      ],
+      "before": 12.166699395728672,
+      "after": 11.571992196610667
+     },
+     "comparison": {
+      "countries": 19,
+      "by_year": [
+       10.529208550317355,
+       10.566698944251991,
+       10.5777572749399,
+       10.630678574842296,
+       10.604065880936128,
+       10.581967203759149,
+       10.598997949212512,
+       10.587840479146235,
+       10.53578206912415,
+       10.470601610819237,
+       10.499122941504805,
+       10.465923825810581,
+       10.42057998165659,
+       10.343083667671245,
+       10.267272699205208,
+       10.286866223265248,
+       10.276587091782929,
+       10.287158155269553,
+       10.224145760529609,
+       10.107943023975073
+      ],
+      "before": 10.543786560486227,
+      "after": 10.25615094595698
+     }
+    },
+    "robustness": [
+     {
+      "name": "date placebo 2007",
+      "falsification": true,
+      "estimate": 0.004,
+      "unit": "log points",
+      "interval": [
+       -0.1308,
+       0.1495
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.95,
+      "note": "No. The pseudo-effect is +0.0039 log points (+0.4%), ranked 19 of 20, p = 0.95. Before the policy there is no spurious 'effect' of the kind the design could produce."
+     },
+     {
+      "name": "uncovered outcome transport",
+      "falsification": true,
+      "estimate": -0.041,
+      "unit": "log points",
+      "interval": [
+       -0.2887,
+       0.1641
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.85,
+      "note": "No. The estimate is -0.0411 (-4.0%), rank 17 of 20, p = 0.85, so transport shows no effect comparable to the -0.307 in power. The UK transport pre-period slope relative to the EU is -0.0155 per year (step6_02), which by itself accounts for a small negative value."
+     },
+     {
+      "name": "short post 2013 2014",
+      "falsification": false,
+      "estimate": 0.029,
+      "unit": "log points",
+      "interval": [
+       -0.1674,
+       0.2464
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.65,
+      "note": "Partly. In 2013-2014, while the CPS was in force (rate rising to about GBP 9.55/t, before the GBP 18/t of 2015), there is no measurable effect: +0.029, p = 0.65. The whole reduction appears from 2015 on (step5_01 event study: 2015 -0.191, 2016 -0.395, 2017-2019 about -0.53 to -0.55). That is when the CPS doubled and the LCPD closures occurred, so the timing cannot attribute the effect to the CPS alone."
+     },
+     {
+      "name": "pre period 2000 2010 excl 2011 2012",
+      "falsification": false,
+      "estimate": -0.306,
+      "unit": "log points",
+      "interval": [
+       -0.5421,
+       -0.0332
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.05,
+      "note": "No. -0.3061 against -0.3071 in the main estimate; standardized rank 1 of 20."
+     },
+     {
+      "name": "reference 2010",
+      "falsification": false,
+      "estimate": -0.271,
+      "unit": "log points",
+      "interval": [
+       -0.4195,
+       -0.1071
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.05,
+      "note": "No. The estimate is -0.2706 (-23.7%). The raw-statistic p rises to 0.20 (rank 4), while the standardized statistic still ranks 1 of 20."
+     },
+     {
+      "name": "reference 2012",
+      "falsification": false,
+      "estimate": -0.378,
+      "unit": "log points",
+      "interval": [
+       -0.5313,
+       -0.2206
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.05,
+      "note": "No change in sign or significance. The magnitude grows to -0.3777 (-31.5%) because the 2012 spike inflates the baseline, as step 3 expected. Across reference choices the estimate runs from -0.27 to -0.38."
+     },
+     {
+      "name": "drop interconnected FR NL IE BE",
+      "falsification": false,
+      "estimate": -0.288,
+      "unit": "log points",
+      "interval": [
+       -0.4748,
+       -0.0786
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.0625,
+      "note": "No. -0.2881 (-25.0%), standardized rank 1 of 16 (minimum p 0.0625). The estimate shrinks by about 0.02, consistent with a small upward bias from spillovers."
+     },
+     {
+      "name": "leave one out",
+      "falsification": false,
+      "estimate": null,
+      "unit": "log points",
+      "interval": null,
+      "range": [
+       -0.3332,
+       -0.2933
+      ],
+      "standard_error": null,
+      "p_value": null,
+      "note": "No. No single comparison country drives the result."
+     },
+     {
+      "name": "drop Bulgaria Romania",
+      "falsification": false,
+      "estimate": -0.303,
+      "unit": "log points",
+      "interval": [
+       -0.4798,
+       -0.1106
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.0556,
+      "note": "No. -0.3027, standardized rank 1 of 18."
+     },
+     {
+      "name": "covariates gdp population",
+      "falsification": false,
+      "estimate": -0.366,
+      "unit": "log points",
+      "interval": [
+       -0.5289,
+       -0.1767
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.05,
+      "note": "No. The estimate is larger, -0.3658 (-30.6%)."
+     },
+     {
+      "name": "covariates gdp population degree days",
+      "falsification": false,
+      "estimate": -0.38,
+      "unit": "log points",
+      "interval": [
+       -0.5428,
+       -0.1982
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.05,
+      "note": "No. -0.3798 (-31.6%)."
+     },
+     {
+      "name": "weights pre period emissions",
+      "falsification": false,
+      "estimate": -0.374,
+      "unit": "log points",
+      "interval": [
+       -0.5769,
+       -0.2186
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.05,
+      "note": "No. -0.3736 (-31.2%)."
+     },
+     {
+      "name": "trends fitted on pre period",
+      "falsification": false,
+      "estimate": -0.32,
+      "unit": "log points",
+      "interval": [
+       -0.5147,
+       -0.1451
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.05,
+      "note": "No. -0.3204 (-27.4%). Both raw and standardized ranks are 1 of 20."
+     },
+     {
+      "name": "comparison developed non EU",
+      "falsification": false,
+      "estimate": -0.568,
+      "unit": "log points",
+      "interval": [
+       -0.9015,
+       -0.1499
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.125,
+      "note": "It inflates the estimate to -0.5683, which is expected given the UK pre-trend of -0.029 per year against this group (step6_12)."
+     },
+     {
+      "name": "comparison developed non EU detrended",
+      "falsification": false,
+      "estimate": -0.278,
+      "unit": "log points",
+      "interval": [
+       -0.5667,
+       0.1804
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.375,
+      "note": "The point estimate (-0.2784) is close to the main result, but with 8 units it is not significant (standardized rank 3 of 8, p = 0.375). This finding does not support significance."
+     },
+     {
+      "name": "comparison all 40",
+      "falsification": false,
+      "estimate": -0.607,
+      "unit": "log points",
+      "interval": [
+       -1.1644,
+       -0.0375
+      ],
+      "range": null,
+      "standard_error": null,
+      "p_value": 0.0244,
+      "note": "The sign holds, but the estimate (-0.6073) is inflated by the pre-trend of -0.027 per year. On the raw statistic the UK ranks 8 of 41 (p = 0.195); on the standardized statistic it ranks 1 of 41."
+     }
+    ]
    }
   },
   {
@@ -2427,7 +2743,9 @@ window.SITE = {
       0.0014,
       0.2392
      ],
-     "level": 95.7
+     "level": 95.7,
+     "method": "placebo treated in pool",
+     "standard_error": null
     },
     "identification": "unresolved",
     "identification_reason": "Same as step 2 (unresolved). The checks narrowed some threats but resolved none of the central ones. Supporting checks: date_placebo_2006 (step6_01, 0.0011, p 1.0) finds no false effect before 2011. Leave-one-out (step6_14, 0.111-0.134) shows no single control drives the estimate. The trend checks (step6_11, step6_12) rule out a linear differential drift. Still open: (1) the EEG and other German energy policies coincide with the phase-out, and no check can separate them. (2) The ETS and power-trade spillovers can only be bounded indirectly. The non-EU-only group (step6_07, 0.075) gives a smaller estimate, which would fit EU comparison emissions being pushed down. (3) The population revision cannot be corrected with the menu. (4) The relative-magnitudes breakdown is Mbar 0.815 (step5_01), below 1, so the sign is fragile to non-linear drift of the size seen in 2007-2010.",
@@ -4179,7 +4497,279 @@ window.SITE = {
       "Sweden",
       "United States"
      ]
-    }
+    },
+    "descriptives": {
+     "outcome": "CO2 emissions of the four sectors per person",
+     "years": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019
+     ],
+     "pre": [
+      2000,
+      2010
+     ],
+     "post": [
+      2011,
+      2019
+     ],
+     "left_out": [
+      2020,
+      2021
+     ],
+     "treated": {
+      "countries": 1,
+      "by_year": [
+       -4.599987717427433,
+       -4.581717675349762,
+       -4.602828546588041,
+       -4.582504557841909,
+       -4.6026974983998565,
+       -4.626906381159724,
+       -4.6078455206667055,
+       -4.644046894761744,
+       -4.634929706215949,
+       -4.709073806514737,
+       -4.65013227827084,
+       -4.665535991111453,
+       -4.651561204255358,
+       -4.630329841410092,
+       -4.686345733031298,
+       -4.68774178053259,
+       -4.689458385009068,
+       -4.712033303484733,
+       -4.749744487220063,
+       -4.825856101440151
+      ],
+      "before": -4.622060962108791,
+      "after": -4.699845203054979
+     },
+     "comparison": {
+      "countries": 22,
+      "by_year": [
+       -4.7988147120170765,
+       -4.7796556285150755,
+       -4.780978797855924,
+       -4.752295248317144,
+       -4.760898686704607,
+       -4.777336401036589,
+       -4.773731170246613,
+       -4.783476034825891,
+       -4.8158253086521885,
+       -4.897175655218099,
+       -4.8755553130066325,
+       -4.908171032415959,
+       -4.950387711866732,
+       -4.984302913685725,
+       -5.016230810920492,
+       -5.011030260232358,
+       -5.012539569876616,
+       -5.004158816208038,
+       -5.021964331497396,
+       -5.066198040969036
+      ],
+      "before": -4.799612996035986,
+      "after": -4.9972203875191505
+     }
+    },
+    "robustness": [
+     {
+      "name": "date placebo 2006",
+      "falsification": true,
+      "estimate": 0.0011,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.0011 (0.1 percent). Raw p 1.000 and standardized p 1.000 (rank 23 of 23). Standardized set -0.0776 to 0.0855. There is no false effect before 2011. The target does not change, and the result supports the design."
+     },
+     {
+      "name": "uncovered outcome transport",
+      "falsification": true,
+      "estimate": -0.028,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta -0.0280 (-2.8 percent). Raw p 0.913 and standardized p 0.9565. Raw set -0.3967 to 0.3763. Germany's pre-RMSPE is 0.1251, six times that of the main outcome, so the test has little power."
+     },
+     {
+      "name": "reference 2010",
+      "falsification": false,
+      "estimate": 0.102,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.1020 (10.7 percent). Standardized p 0.087 (rank 2), raw p 0.261. The estimate is 0.022 lower than the main one, as expected from the 2010 spike. The sign holds, but it falls just short of the minimum p. The target changes (different baseline), and the conclusion weakens slightly."
+     },
+     {
+      "name": "reference 2006 2008",
+      "falsification": false,
+      "estimate": 0.1362,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.1362 (14.6 percent). Standardized p 0.0435 (rank 1), set 0.0023 to 0.2617. The estimate is larger, and the conclusion is unchanged."
+     },
+     {
+      "name": "no covariates",
+      "falsification": false,
+      "estimate": 0.1198,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.1198 (12.7 percent). Standardized p 0.130 (rank 3), raw p 0.304. The point estimate is stable, but significance depends on the weather adjustment. The conclusion is unchanged on size and weaker on inference."
+     },
+     {
+      "name": "no grid neighbours",
+      "falsification": false,
+      "estimate": 0.1248,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.1248 (13.3 percent). Standardized p 0.125 (rank 2 of 16; minimum 0.0625). The point estimate is unchanged, so electricity-trade spillovers to neighbours do not drive it. The conclusion is unchanged on size, and inference is coarser."
+     },
+     {
+      "name": "non EU developed only",
+      "falsification": false,
+      "estimate": 0.075,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.0750 (7.8 percent), about 40 percent smaller than the main estimate. Standardized p 0.1667 (rank 1 of 6, the minimum possible), standardized set 0.0488 to 0.0981 at level 0.8333. This finding disagrees with the main result on size: the estimate is still positive but smaller. A possible reading is that the EU comparison units' emissions fell (an ETS waterbed effect, or shocks common to the EU), which would inflate the main estimate. Five non-EU units are, however, a poor counterfactual for Germany."
+     },
+     {
+      "name": "gdp population covariates",
+      "falsification": false,
+      "estimate": 0.0847,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.0847 (8.8 percent). Standardized p 0.130 (rank 3), raw p 0.435. The drop of 0.039 is larger than the roughly 0.019 population artefact, so it probably also absorbs part of an effect that runs through GDP. The conclusion weakens."
+     },
+     {
+      "name": "level outcome",
+      "falsification": false,
+      "estimate": 0.8695,
+      "unit": "tonnes CO2 per capita",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.8695 t per person. Standardized p 0.0435 (rank 1), set 0.1313 to 1.6787. The positive and significant standardized result holds. The outcome is still per capita, so the population break is not removed."
+     },
+     {
+      "name": "electricity heat total not per capita",
+      "falsification": false,
+      "estimate": 0.1093,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.1093 (11.6 percent). Standardized p 0.217 (rank 5), raw p 0.609. The positive effect in power sector emissions does not depend on the population denominator, but the noisier sector is not significant."
+     },
+     {
+      "name": "trend fitted on pre period",
+      "falsification": false,
+      "estimate": 0.1201,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.1201 (12.8 percent). Standardized p 0.087 (rank 2). The estimate is stable, and inference slightly weaker."
+     },
+     {
+      "name": "trend in regression",
+      "falsification": false,
+      "estimate": 0.1444,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.1444 (15.5 percent). Raw and standardized p both 0.0435 (rank 1), raw set 0.0081 to 0.2703. The estimate is larger, and the conclusion is unchanged."
+     },
+     {
+      "name": "gdp population degree days",
+      "falsification": false,
+      "estimate": 0.0913,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.0913 (9.6 percent). Standardized p 0.0435 (rank 1), set 0.0269 to 0.1541. The estimate is smaller but still positive and significant on the standardized statistic."
+     },
+     {
+      "name": "leave one out",
+      "falsification": false,
+      "estimate": null,
+      "unit": "log points",
+      "interval": null,
+      "range": [
+       0.1111,
+       0.1339
+      ],
+      "standard_error": null,
+      "p_value": null,
+      "note": "No single comparison unit drives the estimate. The range is 0.111 to 0.134."
+     },
+     {
+      "name": "electricity heat per capita",
+      "falsification": false,
+      "estimate": 0.1589,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.1589 (17.2 percent). Standardized p 0.087 (rank 2), raw p 0.391. The estimate is larger in the covered sector, consistent with the mechanism, but noisier. The target changes because the sector differs."
+     },
+     {
+      "name": "emission weights",
+      "falsification": false,
+      "estimate": 0.1249,
+      "unit": "log points",
+      "interval": null,
+      "range": null,
+      "standard_error": null,
+      "p_value": null,
+      "note": "beta 0.1249 (13.3 percent). Standardized p 0.0435 (rank 1), set 0.0314 to 0.2278. Unchanged."
+     }
+    ]
    }
   },
   {
@@ -4325,7 +4915,9 @@ window.SITE = {
       -0.4949967649316,
       -0.2251100629208
      ],
-     "level": null
+     "level": null,
+     "method": "country multiplier bootstrap",
+     "standard_error": 0.06884991360546
     },
     "identification": "unresolved",
     "identification_reason": "Unchanged from step 2 (unresolved). Some checks support the design: the date placebos (step6_01, step6_15), the null transport result (step6_02) and the stability across pools and estimators. But the buildings falsification (step6_16) and its EU split (step7_03) show a decline in an outcome the ETS does not directly cover, and only in EU adopters, where the effect sits. This points to co-policies or broad decarbonisation that the comparison cannot separate. The comparison for the EU effect is mainly the 12 emerging-economy never-adopters (step7_01), and the estimate does not survive linear trends (step6_09), although that check is ambiguous. So the checks did not resolve the concerns step 2 raised.",
@@ -6264,7 +6856,341 @@ window.SITE = {
       "South Africa",
       "Turkey"
      ]
-    }
+    },
+    "descriptives": {
+     "outcome": "CO2 emissions from electricity and heat per person",
+     "years": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021
+     ],
+     "pre": [
+      2000,
+      2004
+     ],
+     "post": [
+      2005,
+      2021
+     ],
+     "left_out": [],
+     "treated": {
+      "countries": 29,
+      "by_year": [
+       7.757258309693224,
+       7.8048004853015085,
+       7.805867201734868,
+       7.862316583536685,
+       7.841811215942237,
+       7.833525207864653,
+       7.8475278528318375,
+       7.84361211869139,
+       7.796561150070776,
+       7.763614772557606,
+       7.80593323231431,
+       7.771486354138054,
+       7.733931959107174,
+       7.668294917352871,
+       7.5981723168532245,
+       7.600719410962609,
+       7.57730837626195,
+       7.583530656951535,
+       7.530317165973505,
+       7.441210182898642,
+       7.32562494541473,
+       7.377714909876638
+      ],
+      "before": 7.814410759241705,
+      "after": 7.652887384124794
+     },
+     "comparison": {
+      "countries": 12,
+      "by_year": [
+       6.750181519029355,
+       6.721372192406602,
+       6.718428934576975,
+       6.768119409588257,
+       6.840543330565845,
+       6.874733464685121,
+       6.8953435407104156,
+       6.959439407019542,
+       7.024976765971301,
+       7.018560372365418,
+       7.109819347411457,
+       7.1181401214983815,
+       7.20097479913948,
+       7.250640281122931,
+       7.287470082857797,
+       7.281819694610555,
+       7.278364750579393,
+       7.221243310517467,
+       7.212341764176426,
+       7.218849929599415,
+       7.136822989754925,
+       7.186360142179786
+      ],
+      "before": 6.759729077233407,
+      "after": 7.133876515541165
+     }
+    },
+    "robustness": [
+     {
+      "name": "Date placebo: every adoption moved 3 years earlier",
+      "falsification": true,
+      "estimate": -0.02177224898644,
+      "unit": "log points",
+      "interval": [
+       -0.06564867241675,
+       0.02210417444388
+      ],
+      "range": null,
+      "standard_error": 0.02238634167587,
+      "p_value": 0.330767843675,
+      "note": "Neither. The placebo effect is -2.2%, small next to the main -30.2% and not significant, so it gives no sign of a spurious effect in the 3 pre-adoption years. Caveats: the base year for the 2005 cohort is 2001, so most of the 2003 directive/2004 allocation window falls inside the placebo window. That makes it a partial test of anticipation (T2), and it finds none to speak of. It covers only 3 years and cannot rule out a slow divergence that builds up over the 17 post years."
+     },
+     {
+      "name": "Date placebo: every adoption moved 5 years earlier",
+      "falsification": true,
+      "estimate": -0.03962391745887,
+      "unit": "log points",
+      "interval": [
+       -0.1152375204795,
+       0.03598968556177
+      ],
+      "range": null,
+      "standard_error": 0.03857907778769,
+      "p_value": 0.3043813522565,
+      "note": "Does not change the target. It covers only the non-EU and later adopters, the cohorts step 2 flagged for strong unadjusted pre-trends. After conditioning on log GDP per capita, their placebo is -3.9% and not significant, so covariate adjustment seems to absorb most of that unadjusted drift. It says nothing about the EU cohort."
+     },
+     {
+      "name": "Uncovered outcome: transport CO2 per capita",
+      "falsification": true,
+      "estimate": -0.02544600144923,
+      "unit": "log points",
+      "interval": [
+       -0.1343551628195,
+       0.083463159921
+      ],
+      "range": null,
+      "standard_error": 0.05556691971347,
+      "p_value": 0.6469996051099,
+      "note": "Supports the interpretation without changing it. There is no economy-wide spurious decline in adopters relative to the comparisons."
+     },
+     {
+      "name": "Uncovered outcome: buildings CO2 per capita",
+      "falsification": true,
+      "estimate": -0.193266820717,
+      "unit": "log points",
+      "interval": [
+       -0.3372140979922,
+       -0.04931954344168
+      ],
+      "range": null,
+      "standard_error": 0.07344383795351,
+      "p_value": 0.008501104332213,
+      "note": "Changes the interpretation and leaves the target unchanged. Adopters' buildings emissions fell by 17.6% relative to comparisons. That fits EU co-policies, warmer winters or broad decarbonisation in rich adopters (T1/T3), which would also be at work in electricity. Part of the -30% electricity estimate may therefore reflect those factors rather than the ETS. The two sectors do not separate the explanations."
+     },
+     {
+      "name": "Never-treated comparisons only",
+      "falsification": false,
+      "estimate": -0.3910995611679,
+      "unit": "log points",
+      "interval": [
+       -0.5316534843937,
+       -0.250545637942
+      ],
+      "range": null,
+      "standard_error": 0.07171250305338,
+      "p_value": null,
+      "note": "No. -32.4% against -30.2% in the main run. The lead at e=-1 is -0.064 (SE 0.031), so there is somewhat more sign of a pre-adoption dip (T2) with this pool."
+     },
+     {
+      "name": "Exclude weak/subnational/reversed adopters (Canada, US, China, Mexico, Australia)",
+      "falsification": false,
+      "estimate": -0.4083724900415,
+      "unit": "log points",
+      "interval": [
+       -0.5501556403789,
+       -0.2665893397041
+      ],
+      "range": null,
+      "standard_error": 0.07233967126731,
+      "p_value": null,
+      "note": "This narrows the treated population to 24 countries, so the target shifts slightly. The estimate grows to -33.5%, which fits the view that weak treatment dilutes the ATT. The conclusion does not change."
+     },
+     {
+      "name": "Exclude Japan (Fukushima shock in a comparison)",
+      "falsification": false,
+      "estimate": -0.3522660247516,
+      "unit": "log points",
+      "interval": [
+       -0.5206273500828,
+       -0.1839046994204
+      ],
+      "range": null,
+      "standard_error": 0.08590021380964,
+      "p_value": null,
+      "note": "No. -29.7%."
+     },
+     {
+      "name": "Window 2000-2019 (drop COVID years)",
+      "falsification": false,
+      "estimate": -0.3303634696259,
+      "unit": "log points",
+      "interval": [
+       -0.456230956641,
+       -0.2044959826108
+      ],
+      "range": null,
+      "standard_error": 0.0642192856644,
+      "p_value": null,
+      "note": "This drops post years 2020-21 and makes Mexico a comparison, so the target is a slightly different average with shorter horizons. -28.1%: the conclusion does not change. Because the window ends before 2020 it removes the COVID years. It is not a placebo, since policy years remain in the fit."
+     },
+     {
+      "name": "Exclude Turkey and Russia (electricity trade / leakage neighbours)",
+      "falsification": false,
+      "estimate": -0.3778686182776,
+      "unit": "log points",
+      "interval": [
+       -0.512909083206,
+       -0.2428281533491
+      ],
+      "range": null,
+      "standard_error": 0.06889946243585,
+      "p_value": null,
+      "note": "No. -31.5%. This only partly addresses spillovers (see open)."
+     },
+     {
+      "name": "No covariate (unconditional parallel trends)",
+      "falsification": false,
+      "estimate": -0.4815399566063,
+      "unit": "log points",
+      "interval": [
+       -0.6156210203448,
+       -0.3474588928678
+      ],
+      "range": null,
+      "standard_error": 0.06840996303816,
+      "p_value": null,
+      "note": "The interpretation changes in magnitude: -38.2% without the income adjustment. Conditioning on GDP removes about 0.12 log points, so the estimate is sensitive to which comparisons stand in for rich countries."
+     },
+     {
+      "name": "CS doubly robust adjustment",
+      "falsification": false,
+      "estimate": -0.4056021900972,
+      "unit": "log points",
+      "interval": [
+       -0.4748577565221,
+       -0.3363466236724
+      ],
+      "range": null,
+      "standard_error": 0.03533512195691,
+      "p_value": null,
+      "note": "The target changes: 53 of 109 cells are missing (the single-country cohorts 2008-2012: Norway, US, NZ, Switzerland, Australia) and only 27 of 29 treated units enter. -33.3% is close to the main estimate, but it is not a like-for-like comparison."
+     },
+     {
+      "name": "Imputation estimator (not yet treated, no covariate)",
+      "falsification": false,
+      "estimate": -0.5448392964424,
+      "unit": "log points",
+      "interval": [
+       -0.6791416013207,
+       -0.4105369915641
+      ],
+      "range": null,
+      "standard_error": 0.06852284324491,
+      "p_value": null,
+      "note": "Same estimand, with a different counterfactual model and no covariate. -42.0%. Compare it with the no-covariate CS run (-38.2%, step6_07), not with the main run."
+     },
+     {
+      "name": "Sun-Abraham (never treated, no covariate)",
+      "falsification": false,
+      "estimate": -0.5041324489063,
+      "unit": "log points",
+      "interval": [
+       -0.6365719337953,
+       -0.3716929640173
+      ],
+      "range": null,
+      "standard_error": 0.06757240741853,
+      "p_value": null,
+      "note": "No. -39.6%, consistent with the other unadjusted estimators."
+     },
+     {
+      "name": "TWFE with log GDP per capita, no trends",
+      "falsification": false,
+      "estimate": -0.2561728662979,
+      "unit": "log points",
+      "interval": [
+       -0.4287487332533,
+       -0.08359699934248
+      ],
+      "range": null,
+      "standard_error": 0.08538813929611,
+      "p_value": null,
+      "note": "This is a different weighting that includes already-treated comparisons, so with effects that grow over time it is biased toward zero. -22.6%: the same sign, smaller."
+     },
+     {
+      "name": "TWFE with log GDP per capita and linear country trends",
+      "falsification": false,
+      "estimate": 0.01439779925308,
+      "unit": "log points",
+      "interval": [
+       -0.06169221408536,
+       0.09048781259153
+      ],
+      "range": null,
+      "standard_error": 0.03764828056558,
+      "p_value": null,
+      "note": "This changes the interpretation. Once country-specific linear trends are allowed, the effect disappears (+1.5%, not significant). Two readings are possible. The trends are fitted on all years, including the post period, and the event-study effect grows roughly linearly (about -0.04 to -0.05 per year, step5_01), so the trends can absorb a real dynamic effect. Or the main estimate partly reflects adopters' continuing linear divergence. The panel cannot tell these apart. The result is robust to sample, comparison pool and estimator, but not to allowing linear differential trends."
+     },
+     {
+      "name": "All 50 countries",
+      "falsification": false,
+      "estimate": -0.4114760316081,
+      "unit": "log points",
+      "interval": [
+       -0.5689871516101,
+       -0.253964911606
+      ],
+      "range": null,
+      "standard_error": 0.08036429304033,
+      "p_value": null,
+      "note": "The treated population widens to 37 countries, adding small EU members and Iceland/Croatia. -33.7%: the conclusion does not change."
+     },
+     {
+      "name": "Per-capita level scale",
+      "falsification": false,
+      "estimate": -1.184842299013,
+      "unit": "t CO2 per capita",
+      "interval": [
+       -1.677085850209,
+       -0.6925987478171
+      ],
+      "range": null,
+      "standard_error": 0.2511492839046,
+      "p_value": null,
+      "note": "This is a different scale. -1.18 t per person is -35.3% of the treated pre-adoption mean of 3.359 t (tool output), in line with the -30.2% on the log scale. The lead at e=-1 is -0.16 t (SE 0.07), which hints at a pre-adoption dip in levels."
+     }
+    ]
    }
   },
   {
@@ -6409,7 +7335,9 @@ window.SITE = {
       -0.2798900003049,
       -0.06584424728324
      ],
-     "level": null
+     "level": null,
+     "method": "country multiplier bootstrap",
+     "standard_error": 0.0546045117946
     },
     "identification": "unresolved",
     "identification_reason": "Unchanged from step 2 (unresolved). Steps 5–7 confirm it rather than resolve it. In step5_01 the pre-period pseudo-ATTs at −4 and −1 exclude zero even after the income adjustment. The unit-trend checks step6_04 and step6_13 make the effect disappear. In step6_10 / step7_01 the effect is not distinguishable from zero outside the EU. The coincidence with the EU ETS remains.",
@@ -8103,7 +9031,321 @@ window.SITE = {
       "Turkey",
       "United States"
      ]
-    }
+    },
+    "descriptives": {
+     "outcome": "CO2 emissions of the four sectors per person",
+     "years": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019
+     ],
+     "pre": [
+      2000,
+      2004
+     ],
+     "post": [
+      2005,
+      2019
+     ],
+     "left_out": [],
+     "treated": {
+      "countries": 27,
+      "by_year": [
+       9.004227762954997,
+       9.022506325105406,
+       9.017547130364116,
+       9.045432495188095,
+       9.036766492719936,
+       9.021609834745657,
+       9.025792024954525,
+       9.012729469849685,
+       8.98626435344552,
+       8.907238149265954,
+       8.933537812137175,
+       8.900936553740987,
+       8.872412332135246,
+       8.84377034909916,
+       8.803996085031034,
+       8.806684871170253,
+       8.802645861874602,
+       8.806244878952027,
+       8.787882716091802,
+       8.747938484196572
+      ],
+      "before": 9.025296041266511,
+      "after": 8.883978918446013
+     },
+     "comparison": {
+      "countries": 14,
+      "by_year": [
+       8.054282565596594,
+       8.03147333814489,
+       8.03277861165185,
+       8.063902584113647,
+       8.114873037557196,
+       8.134096733579923,
+       8.162743557546348,
+       8.210784342768875,
+       8.23240382557945,
+       8.224206370015628,
+       8.278029769350916,
+       8.31920945607648,
+       8.333431425686836,
+       8.337991612402583,
+       8.344751701284988,
+       8.34550140668041,
+       8.343547172980877,
+       8.344723236651046,
+       8.342973150621232,
+       8.338309848785276
+      ],
+      "before": 8.059462027412835,
+      "after": 8.28618024066739
+     }
+    },
+    "robustness": [
+     {
+      "name": "Date placebo: hypothetical start 2002, window 2000-2004",
+      "falsification": true,
+      "estimate": 0.0103,
+      "unit": "log points",
+      "interval": [
+       -0.0223,
+       0.0428
+      ],
+      "range": null,
+      "standard_error": 0.0166,
+      "p_value": 0.536,
+      "note": "Uses only pre-policy years. It is on the same scale as the main estimate (-0.173) but tests a different question: does the treated-minus-control gap move after a fake 2002 start? The average is near zero. However, it averages a positive 2002 movement with the 2004 drop, so it does not establish flat pre-trends. The step-5 pseudo-ATTs for 2001 (+0.049) and 2004 (-0.039) are still non-zero. This check also bears on T1."
+     },
+     {
+      "name": "Date placebo: hypothetical start 2003, window 2000-2004",
+      "falsification": true,
+      "estimate": -0.0094,
+      "unit": "log points",
+      "interval": [
+       -0.0435,
+       0.0248
+      ],
+      "range": null,
+      "standard_error": 0.0174,
+      "p_value": 0.591,
+      "note": "The average fake effect for 2003-2004 relative to 2002 is near zero. The 2004 step (-0.039) is diluted, so the test has little power against anticipation in 2004."
+     },
+     {
+      "name": "No covariate (unadjusted CS)",
+      "falsification": false,
+      "estimate": -0.3241,
+      "unit": "log points",
+      "interval": [
+       -0.4204,
+       -0.2277
+      ],
+      "range": null,
+      "standard_error": 0.0492,
+      "p_value": null,
+      "note": "Same target and scale. Without the income adjustment the estimate nearly doubles (-27.7%), and the 2004 pseudo-ATT is -0.060 (SE 0.014). Much of the raw gap reflects convergence growth in the poorer controls."
+     },
+     {
+      "name": "Doubly robust adjustment",
+      "falsification": false,
+      "estimate": -0.1301,
+      "unit": "log points",
+      "interval": [
+       -0.223,
+       -0.0372
+      ],
+      "range": null,
+      "standard_error": 0.0474,
+      "p_value": null,
+      "note": "Same target. -12.2% vs -15.9%. Pre-period pseudo-ATTs are still non-zero (-4: 0.034, SE 0.010; -1: -0.032, SE 0.008)."
+     },
+     {
+      "name": "TWFE, no covariate, no trends",
+      "falsification": false,
+      "estimate": -0.368,
+      "unit": "log points",
+      "interval": [
+       -0.4912,
+       -0.2449
+      ],
+      "range": null,
+      "standard_error": 0.0609,
+      "p_value": null,
+      "note": "Estimator cross-check. With one cohort it is comparable to step6_03, but the reference is all pre-years rather than 2004."
+     },
+     {
+      "name": "TWFE with contemporaneous log GDP per capita (common shocks via income)",
+      "falsification": false,
+      "estimate": -0.2429,
+      "unit": "log points",
+      "interval": [
+       -0.3253,
+       -0.1604
+      ],
+      "range": null,
+      "standard_error": 0.0408,
+      "p_value": null,
+      "note": "Contemporaneous GDP absorbs differential cyclical shocks such as the 2008-09 crisis and the commodity boom, but it is a potential bad control. The estimate stays large and negative (-21.6%), so differential income shocks do not explain the effect. This check also bears on T1."
+     },
+     {
+      "name": "TWFE with country-specific linear trends, no covariate",
+      "falsification": false,
+      "estimate": -0.0255,
+      "unit": "log points",
+      "interval": [
+       -0.0866,
+       0.0357
+      ],
+      "range": null,
+      "standard_error": 0.0303,
+      "p_value": null,
+      "note": "This changes the interpretation substantively. When each country's trend is extrapolated, the effect falls to -2.5% and is not significant. The trends are fitted on 5 pre-years. They could absorb a gradually building effect, or the main estimate could reflect continuing divergence. The two cannot be separated."
+     },
+     {
+      "name": "TWFE with log GDP per capita and linear trends",
+      "falsification": false,
+      "estimate": -0.0181,
+      "unit": "log points",
+      "interval": [
+       -0.0726,
+       0.0364
+      ],
+      "range": null,
+      "standard_error": 0.027,
+      "p_value": null,
+      "note": "Same conclusion as step6_04: the effect is about zero once unit trends are allowed."
+     },
+     {
+      "name": "Exclude EU member states (treated = 7 non-EU Annex B countries)",
+      "falsification": false,
+      "estimate": -0.0665,
+      "unit": "log points",
+      "interval": [
+       -0.1906,
+       0.0576
+      ],
+      "range": null,
+      "standard_error": 0.0633,
+      "p_value": null,
+      "note": "Changes the target: the ATT is now for Australia, Canada, Japan, New Zealand, Norway, Russia and Switzerland, which are not subject to the EU ETS. The effect is -6.4% and insignificant. Most of the main effect comes from EU countries, where Kyoto and the EU ETS are confounded."
+     },
+     {
+      "name": "Exclude United States and Turkey from controls",
+      "falsification": false,
+      "estimate": -0.215,
+      "unit": "log points",
+      "interval": [
+       -0.3285,
+       -0.1015
+      ],
+      "range": null,
+      "standard_error": 0.0579,
+      "p_value": null,
+      "note": "Same target. The estimate is larger (-19.3%), consistent with a mild bias toward zero from partially responding Annex I controls, but the 2004 pseudo-ATT worsens to -0.051."
+     },
+     {
+      "name": "Exclude China",
+      "falsification": false,
+      "estimate": -0.175,
+      "unit": "log points",
+      "interval": [
+       -0.2893,
+       -0.0606
+      ],
+      "range": null,
+      "standard_error": 0.0583,
+      "p_value": null,
+      "note": "Essentially unchanged. The largest leakage recipient does not drive the estimate. This check also bears on T7."
+     },
+     {
+      "name": "Exclude India",
+      "falsification": false,
+      "estimate": -0.1724,
+      "unit": "log points",
+      "interval": [
+       -0.2918,
+       -0.053
+      ],
+      "range": null,
+      "standard_error": 0.0609,
+      "p_value": null,
+      "note": "Unchanged."
+     },
+     {
+      "name": "Exclude Saudi Arabia (commodity exporter)",
+      "falsification": false,
+      "estimate": -0.1405,
+      "unit": "log points",
+      "interval": [
+       -0.2309,
+       -0.0502
+      ],
+      "range": null,
+      "standard_error": 0.0461,
+      "p_value": null,
+      "note": "Smaller (-13.1%) but still significant. A commodity-boom control is influential but does not create the effect. This check also bears on T7."
+     },
+     {
+      "name": "Exclude South Korea",
+      "falsification": false,
+      "estimate": -0.1599,
+      "unit": "log points",
+      "interval": [
+       -0.2808,
+       -0.0389
+      ],
+      "range": null,
+      "standard_error": 0.0617,
+      "p_value": null,
+      "note": "Little change."
+     },
+     {
+      "name": "Exclude economies in transition",
+      "falsification": false,
+      "estimate": -0.1606,
+      "unit": "log points",
+      "interval": [
+       -0.289,
+       -0.0321
+      ],
+      "range": null,
+      "standard_error": 0.0655,
+      "p_value": null,
+      "note": "Target is now 20 treated countries. The result is similar (-14.8%), so hot air and restructuring do not drive it."
+     },
+     {
+      "name": "Window 2000-2012",
+      "falsification": false,
+      "estimate": -0.1096,
+      "unit": "log points",
+      "interval": [
+       -0.1828,
+       -0.0365
+      ],
+      "range": null,
+      "standard_error": 0.0373,
+      "p_value": null,
+      "note": "Different question: the average over 2005-2012, which avoids Canada's withdrawal and the second commitment period. It is smaller (-10.4%) because the effect grows over time. This is not a falsification."
+     }
+    ]
    }
   },
   {
@@ -8251,7 +9493,9 @@ window.SITE = {
       -0.2171835099735,
       0.04869763298102
      ],
-     "level": null
+     "level": null,
+     "method": "country multiplier bootstrap",
+     "standard_error": 0.06782806853896
     },
     "identification": "unresolved",
     "identification_reason": "This is the same as step 2. The placebos (step6_01, step6_07) and the never_treated check (step6_02) support pre-creation parallel trends. However, survival selection (T1), policy bundling (T4) and ETS spillovers (T6) remain untested. The linear-trend specification (step6_05) shows the estimate is sensitive to differential drift. The estimate also hinges on one country (step7_01).",
@@ -10141,7 +11385,271 @@ window.SITE = {
       "Switzerland",
       "United States"
      ]
-    }
+    },
+    "descriptives": {
+     "outcome": "CO2 emissions of the four sectors per person",
+     "years": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021
+     ],
+     "pre": [
+      2000,
+      2004
+     ],
+     "post": [
+      2005,
+      2021
+     ],
+     "left_out": [],
+     "treated": {
+      "countries": 13,
+      "by_year": [
+       9.067093727604082,
+       9.087241731820525,
+       9.091316022173515,
+       9.117046267813237,
+       9.10109024354183,
+       9.067882389999921,
+       9.081236052118916,
+       9.058092258415822,
+       9.026768205064158,
+       8.960535081700435,
+       9.005830768026167,
+       8.957246778914584,
+       8.926216831038262,
+       8.920428100159251,
+       8.882034563549137,
+       8.871896141282573,
+       8.876451869464242,
+       8.87126015920508,
+       8.851379041399783,
+       8.801109599407134,
+       8.693461825019924,
+       8.71865087318184
+      ],
+      "before": 9.092757598590637,
+      "after": 8.915910619879249
+     },
+     "comparison": {
+      "countries": 9,
+      "by_year": [
+       8.943234726289532,
+       8.952396198914903,
+       8.93745239204285,
+       8.967909604276521,
+       8.967559916082648,
+       8.97353347084478,
+       8.956173819596948,
+       8.954538321026806,
+       8.922228970844438,
+       8.82844711833178,
+       8.849100492072415,
+       8.8267587740385,
+       8.788222023500584,
+       8.743632941803012,
+       8.708770994946127,
+       8.728799377955971,
+       8.722294766769805,
+       8.740265070187567,
+       8.7168376342843,
+       8.682045624624505,
+       8.574412021397162,
+       8.650161426584404
+      ],
+      "before": 8.95371056752129,
+      "after": 8.786248402871124
+     }
+    },
+    "robustness": [
+     {
+      "name": "Date placebo: every adoption moved 3 years earlier (CS, not yet treated, all post)",
+      "falsification": true,
+      "estimate": -0.006053723618045,
+      "unit": "log points",
+      "interval": [
+       -0.03370028525852,
+       0.02159283802243
+      ],
+      "range": null,
+      "standard_error": 0.01410564778667,
+      "p_value": 0.6677993712011,
+      "note": "The placebo is close to zero and precise. It is about 7% of the main estimate (-0.084) and its interval excludes -0.034. This gives no sign of a spurious pre-adoption 'effect'. It does not change the target. It supports parallel trends in the 3 years before creation but cannot test them after creation."
+     },
+     {
+      "name": "Date placebo: every adoption moved 5 years earlier",
+      "falsification": true,
+      "estimate": 0.004965849946842,
+      "unit": "log points",
+      "interval": [
+       -0.03330603255907,
+       0.04323773245276
+      ],
+      "range": null,
+      "standard_error": 0.01952682947636,
+      "p_value": 0.7992567891901,
+      "note": "Zero again over a longer pre-window, which includes Ireland's 2011-2015 years and Germany/Japan's 2016-2020. The single-country pre-trend deviations flagged in step 2 do not add up to a pooled pre-effect. The interpretation is unchanged."
+     },
+     {
+      "name": "Comparison rule never treated (CS)",
+      "falsification": false,
+      "estimate": -0.08039851782391,
+      "unit": "log points",
+      "interval": [
+       -0.2031757687071,
+       0.04237873305934
+      ],
+      "range": null,
+      "standard_error": 0.06264260560485,
+      "p_value": 0.1993352170677,
+      "note": "Practically identical to the main -0.0842 (log points, same target and weights). Using not-yet-treated adopters as controls does not drive the result, so anticipation by later adopters (T8) has no visible effect."
+     },
+     {
+      "name": "CS doubly robust with log GDP per capita",
+      "falsification": false,
+      "estimate": -0.05066892873349,
+      "unit": "log points",
+      "interval": [
+       -0.1924367824282,
+       0.09109892496126
+      ],
+      "range": null,
+      "standard_error": 0.07233186671439,
+      "p_value": 0.4836111686176,
+      "note": "Smaller by about 0.034 log points (-4.9% vs -8.1%) and further from significance. Part of the raw contrast may reflect income-related decarbonisation by the richer adopters, or GDP may be a mediator of the bundled policies. The propensity scores rest on singleton cohorts. The sign is unchanged and the target is the same."
+     },
+     {
+      "name": "Imputation estimator (not yet treated)",
+      "falsification": false,
+      "estimate": -0.06842018973328,
+      "unit": "log points",
+      "interval": [
+       -0.1165829782747,
+       -0.02025740119186
+      ],
+      "range": null,
+      "standard_error": 0.02457330283685,
+      "p_value": 0.005363839395966,
+      "note": "Similar point estimate (-6.6%) with a much smaller clustered SE (0.025 vs 0.068), so it is significant. The point estimate is robust to the estimator. Whether the effect is significant depends on the estimator and SE: the imputation SE is a cluster-robust analytic SE with 22 clusters, and it uses long pre-periods under the assumption of whole-window parallel trends. The target is the same and the weights are equal by treated country-year."
+     },
+     {
+      "name": "TWFE with country-specific linear trends",
+      "falsification": false,
+      "estimate": -0.003261502116528,
+      "unit": "log points",
+      "interval": [
+       -0.04563562047381,
+       0.03911261624076
+      ],
+      "range": null,
+      "standard_error": 0.02037595511528,
+      "p_value": 0.8743585692734,
+      "note": "With unit linear trends the estimate collapses to zero. Two readings are possible. (a) The negative CS estimate partly reflects adopters already on steeper downward paths. (b) The country trends, fitted over the whole window including post-years, absorb an effect that grows over time; the step-5 event study shows an effect growing from -0.024 to about -0.10 by year 5, which a linear trend can soak up. TWFE also uses already-treated countries as controls. The flat CS leads argue against (a) but do not rule it out. This is the check that matters most for interpretation: the evidence for a negative effect is not robust to allowing trends."
+     },
+     {
+      "name": "TWFE without trends (benchmark for the trend check)",
+      "falsification": false,
+      "estimate": -0.04469416574585,
+      "unit": "log points",
+      "interval": [
+       -0.1099885184829,
+       0.02060018699121
+      ],
+      "range": null,
+      "standard_error": 0.03139734470541,
+      "p_value": 0.1692793629247,
+      "note": "Static TWFE gives -0.045. Adding trends therefore moves the estimate from -0.045 to -0.003 within the same estimator. That isolates the effect of the trends from the switch of estimator. The static TWFE weights differ from the CS target (forbidden comparisons), so it is only a benchmark."
+     },
+     {
+      "name": "Window 2000-2019 (excluding COVID years; AT, DE, JP become not-yet-treated controls)",
+      "falsification": false,
+      "estimate": -0.0779738088927,
+      "unit": "log points",
+      "interval": [
+       -0.2152222139704,
+       0.05927459618499
+      ],
+      "range": null,
+      "standard_error": 0.07002598321208,
+      "p_value": 0.2654945048248,
+      "note": "About the same (-7.5%). COVID-era years do not drive the aggregate. The target changes slightly: 10 adopters, post-years through 2019, and the 2019 cohort contributes only year 0."
+     },
+     {
+      "name": "Short horizon: event years 0-2, equal weights",
+      "falsification": false,
+      "estimate": -0.04715324406572,
+      "unit": "log points",
+      "interval": [
+       -0.08108373692043,
+       -0.01322275121102
+      ],
+      "range": null,
+      "standard_error": 0.01731179405456,
+      "p_value": 0.006454257876331,
+      "note": "This is a different target: the average of the first three years, equal by event year, with all 13 adopters contributing. It is -4.6%, precisely estimated, which means the imprecision of the all_post ATT comes from the long NZ/Denmark horizons. It does not replace the step-1 target."
+     },
+     {
+      "name": "Drop the 2016 (Ireland) and 2021 (Germany, Japan) cohorts",
+      "falsification": false,
+      "estimate": -0.08861288938164,
+      "unit": "log points",
+      "interval": [
+       -0.2266680441008,
+       0.04944226533753
+      ],
+      "range": null,
+      "standard_error": 0.07043759773554,
+      "p_value": 0.2083794780519,
+      "note": "Unchanged (-8.5%). The cohorts with the largest descriptive pre-trend deviations do not drive the estimate. The target narrows to 10 adopters."
+     },
+     {
+      "name": "Per-capita scale (tonnes per person)",
+      "falsification": false,
+      "estimate": -0.5438464873598,
+      "unit": "t CO2 per capita",
+      "interval": [
+       -1.60092776089,
+       0.51323478617
+      ],
+      "range": null,
+      "standard_error": 0.539337090818,
+      "p_value": 0.313281189272,
+      "note": "-0.54 t per person against a pre-adoption treated mean of 8.617 t is -6.3%, comparable to the -8.1% on the log scale and equally insignificant. This is a different scale for the same target. Levels give more weight to high emitters such as Canada."
+     },
+     {
+      "name": "Comparison pool including emerging never-adopters (only closers and India excluded; 35 units)",
+      "falsification": false,
+      "estimate": -0.1542787208676,
+      "unit": "log points",
+      "interval": [
+       -0.3265066481391,
+       0.01793920640398
+      ],
+      "range": null,
+      "standard_error": 0.08787300615218,
+      "p_value": 0.07913948357815,
+      "note": "About twice as large (-14.3%). This matches step 2's pass-1 finding that emerging economies drift upward relative to adopters, which biases the contrast toward a larger reduction. It confirms that the developed restriction matters, and it does not support the larger number."
+     }
+    ]
    }
   },
   {
@@ -10286,7 +11794,9 @@ window.SITE = {
       -0.2447660132797,
       -0.01505522565166
      ],
-     "level": null
+     "level": null,
+     "method": "country multiplier bootstrap",
+     "standard_error": 0.0586007675243
     },
     "identification": "unresolved",
     "identification_reason": "Step 2 judged identification unresolved, and the checks do not change that. The placebo step6_01 finds no pre-ratification decline, but it rests on one year with low power. The pre-period leads are sparse. Step6_04 shows that the sign depends on the trend assumption. Step6_05 places most of the effect in the crisis and ETS years. The confounding from the EU ETS and transition restructuring (step7_03, step7_04) remains.",
@@ -12029,7 +13539,272 @@ window.SITE = {
       "Turkey",
       "United States"
      ]
-    }
+    },
+    "descriptives": {
+     "outcome": "CO2 emissions of the four sectors",
+     "years": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012
+     ],
+     "pre": [
+      2000,
+      2000
+     ],
+     "post": [
+      2001,
+      2012
+     ],
+     "left_out": [],
+     "treated": {
+      "countries": 27,
+      "by_year": [
+       11.792661737554043,
+       11.813518993227238,
+       11.811706911670523,
+       11.843748472745173,
+       11.83923332117169,
+       11.82836627676712,
+       11.837235401959033,
+       11.828780109434822,
+       11.807510841566003,
+       11.733317289798975,
+       11.763610817077959,
+       11.734054116630668,
+       11.708770585500249
+      ],
+      "before": 11.792661737554043,
+      "after": 11.795821094795789
+     },
+     "comparison": {
+      "countries": 14,
+      "by_year": [
+       12.553072927534014,
+       12.543701217173195,
+       12.558047762195313,
+       12.601901479551318,
+       12.665336844598855,
+       12.696683516125267,
+       12.737479736283008,
+       12.797451373111805,
+       12.831090724910423,
+       12.83470194208341,
+       12.900177299720566,
+       12.9535107569,
+       12.979802990405457
+      ],
+      "before": 12.553072927534014,
+      "after": 12.758323803588219
+     }
+    },
+    "robustness": [
+     {
+      "name": "date placebo shift1",
+      "falsification": true,
+      "estimate": 0.03216355756406,
+      "unit": "log points",
+      "interval": [
+       -0.003104957630165,
+       0.06743207275829
+      ],
+      "range": null,
+      "standard_error": 0.01799447105785,
+      "p_value": 0.07387070757931,
+      "note": "Tests T2 and the pre-ratification part of T1. This is the only shift that keeps the 2002 cohort. The result is +3.3%, the opposite sign to the main effect and not significant at 5% (p=0.074). It equals the e=-1 lead in step5_01. It finds no pre-ratification decline that would mimic the effect, but it uses one year and has little power. It does not change the target and does not establish parallel trends."
+     },
+     {
+      "name": "date placebo shift2",
+      "falsification": true,
+      "estimate": -0.0009197143558222,
+      "unit": "log points",
+      "interval": [
+       -0.05124299112682,
+       0.04940356241517
+      ],
+      "range": null,
+      "standard_error": 0.02567561300511,
+      "p_value": 0.9714254539948,
+      "note": "The placebo is about 0, but it rests on 3 singleton countries and says nothing about the 2002 cohort that drives the ATT."
+     },
+     {
+      "name": "cs no covariate",
+      "falsification": false,
+      "estimate": -0.2473338697876,
+      "unit": "log points",
+      "interval": [
+       -0.3351754335664,
+       -0.1594923060087
+      ],
+      "range": null,
+      "standard_error": 0.04481794791726,
+      "p_value": 3.416440998935e-08,
+      "note": "Without GDP adjustment the estimate is -21.9% vs -12.2%. The income adjustment absorbs about half of the raw gap, so the result is very sensitive to how divergent growth paths are handled. The target is the same."
+     },
+     {
+      "name": "sun abraham no covariate",
+      "falsification": false,
+      "estimate": -0.2473338697876,
+      "unit": "log points",
+      "interval": [
+       -0.3386302881737,
+       -0.1560374514014
+      ],
+      "range": null,
+      "standard_error": 0.04658066122964,
+      "p_value": 1.097472171837e-07,
+      "note": "Sun-Abraham gives the same point estimate as step6_02, and its clustered SE (0.0466) is close to the multiplier-bootstrap SE (0.0448). Inference does not depend on the method among those available, though both rely on 14 control clusters (T7). Compare with step6_02, not with the covariate-adjusted main estimate."
+     },
+     {
+      "name": "twfe gdp linear unit trends",
+      "falsification": false,
+      "estimate": 0.05817583053945,
+      "unit": "log points",
+      "interval": [
+       0.02430039410216,
+       0.09205126697674
+      ],
+      "range": null,
+      "standard_error": 0.01676109491005,
+      "p_value": 0.001258228068383,
+      "note": "With unit linear trends the sign flips to +6.0%. For the 2002 cohort the trends are identified from 2 pre-years, and they absorb a gradually growing effect. Static TWFE with staggered adoption also uses already-treated comparisons, so this is not a clean ATT. Still, the result depends heavily on the counterfactual trend assumed."
+     },
+     {
+      "name": "twfe gdp no trends",
+      "falsification": false,
+      "estimate": -0.1194656764053,
+      "unit": "log points",
+      "interval": [
+       -0.2002581412318,
+       -0.03867321157874
+      ],
+      "range": null,
+      "standard_error": 0.03997498817414,
+      "p_value": 0.004774353205773,
+      "note": "This benchmark for step6_04 gives -11.3%, close to the main estimate. The sign flip in step6_04 therefore comes from the unit trends, not from switching estimator."
+     },
+     {
+      "name": "cs doubly robust",
+      "falsification": false,
+      "estimate": -0.08952702105932,
+      "unit": "log points",
+      "interval": [
+       -0.1726462393147,
+       -0.00640780280399
+      ],
+      "range": null,
+      "standard_error": 0.04240854368293,
+      "p_value": 0.03476707224701,
+      "note": "Doubly robust gives -8.6%. The Switzerland cells are missing because of lack of overlap (26 of 27 treated enter). Same sign and significant, but smaller, so the outcome-regression extrapolation may overstate the effect."
+     },
+     {
+      "name": "window 2000 2007",
+      "falsification": false,
+      "estimate": -0.04410597800585,
+      "unit": "log points",
+      "interval": [
+       -0.1073141584747,
+       0.01910220246298
+      ],
+      "range": null,
+      "standard_error": 0.03224966426292,
+      "p_value": 0.1714243312598,
+      "note": "Ending before the crisis gives -4.3%, not significant. This changes the target: it drops the 2008-2012 commitment period and late event years. Most of the main effect comes from 2008-2012, when Kyoto binding and the crisis cannot be separated."
+     },
+     {
+      "name": "window 2000 2021",
+      "falsification": false,
+      "estimate": -0.2417648409648,
+      "unit": "log points",
+      "interval": [
+       -0.4175421117714,
+       -0.06598757015828
+      ],
+      "range": null,
+      "standard_error": 0.08968392898699,
+      "p_value": 0.007023178985487,
+      "note": "Extending to 2021 gives -21.5%, but this is a different question. It treats post-2012 years as committed after the first period expired and Canada withdrew, and it adds later policies. It is not a check on the target."
+     },
+     {
+      "name": "exclude transition economies",
+      "falsification": false,
+      "estimate": -0.09907832197533,
+      "unit": "log points",
+      "interval": [
+       -0.2354805019471,
+       0.03732385799645
+      ],
+      "range": null,
+      "standard_error": 0.06959422777546,
+      "p_value": 0.1545457351558,
+      "note": "Without the 7 transition economies the estimate is -9.4% and the interval includes 0. This changes the target population to developed Annex B countries. Part of the main effect comes from restructuring economies with slack targets."
+     },
+     {
+      "name": "exclude china india brazil",
+      "falsification": false,
+      "estimate": -0.1414419311164,
+      "unit": "log points",
+      "interval": [
+       -0.2738048307622,
+       -0.009079031470574
+      ],
+      "range": null,
+      "standard_error": 0.06753333259685,
+      "p_value": 0.03622420550857,
+      "note": "Dropping the main CDM hosts and fast-growing controls (T5, T1) gives -13.2%, which is stable. This does not rule out leakage or CDM effects on the remaining controls."
+     },
+     {
+      "name": "exclude china",
+      "falsification": false,
+      "estimate": -0.1366661001687,
+      "unit": "log points",
+      "interval": [
+       -0.2496368381259,
+       -0.02369536221159
+      ],
+      "range": null,
+      "standard_error": 0.05763919074445,
+      "p_value": 0.01773705107773,
+      "note": "Leave-one-out on a high-leverage control: -12.8%, which is stable."
+     },
+     {
+      "name": "exclude united states",
+      "falsification": false,
+      "estimate": -0.1738358573798,
+      "unit": "log points",
+      "interval": [
+       -0.3215552237018,
+       -0.02611649105769
+      ],
+      "range": null,
+      "standard_error": 0.0753684085459,
+      "p_value": 0.02108372980446,
+      "note": "Leave-one-out on the only rich control: -16.0%. Without the US, the counterfactual for rich treated countries is extrapolated from middle-income controls. The size depends on a single cluster."
+     },
+     {
+      "name": "log per capita",
+      "falsification": false,
+      "estimate": -0.07895711890173,
+      "unit": "log points",
+      "interval": [
+       -0.1587925111263,
+       0.0008782733228433
+      ],
+      "range": null,
+      "standard_error": 0.04073309145184,
+      "p_value": 0.05257415781645,
+      "note": "This is the scale check requested in step 1: -7.6% (p=0.053). The scale is comparable in log points but the target is different. About 4.6 log points of the total-emissions effect reflects slower population growth in treated countries, not policy."
+     }
+    ]
    }
   }
  ],
