@@ -140,7 +140,7 @@
     const gap = s.estimate == null ? null : Math.abs(s.estimate - r.estimate);
     const size = fixed(s.estimate, 3) + " log points" + (s.percent != null ? " (" + fixed(s.percent, 1) + "%)" : "");
     const interval = s.interval ? fixed(s.interval[0], 3) + " to " + fixed(s.interval[1], 3) : "not reported";
-    $("result-line").textContent = "Estimated effect of the policy on " + x.outcome + ", " + treatedLabel(d) + " against " +
+    $("result-line").textContent = "Difference-in-differences estimate for " + x.outcome + ", " + treatedLabel(d) + " against " +
       x.comparison.countries + " comparison countries: " + size + (s.interval ? ", interval " + interval : "") +
       (s.p_value != null ? ", p " + (s.p_value < 0.001 ? "" : "= ") + pText(s.p_value) : "") + ".";
     $("result-top").textContent = $("result-line").textContent;
