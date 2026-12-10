@@ -2235,6 +2235,11 @@ window.SITE = {
     },
     "files": [
      {
+      "name": "analysis.R",
+      "href": "files/runs/uk_cps/analysis.R",
+      "what": "The analysis as R code: the design and the equation of every estimate of the run"
+     },
+     {
       "name": "decision_record.md",
       "href": "files/runs/uk_cps/decision_record.md",
       "what": "The decisions of the eight agents with their reasons"
@@ -4470,6 +4475,11 @@ window.SITE = {
      ]
     },
     "files": [
+     {
+      "name": "analysis.R",
+      "href": "files/runs/de_nuclear_2011/analysis.R",
+      "what": "The analysis as R code: the design and the equation of every estimate of the run"
+     },
      {
       "name": "decision_record.md",
       "href": "files/runs/de_nuclear_2011/decision_record.md",
@@ -6850,6 +6860,11 @@ window.SITE = {
     },
     "files": [
      {
+      "name": "analysis.R",
+      "href": "files/runs/ets_electricity/analysis.R",
+      "what": "The analysis as R code: the design and the equation of every estimate of the run"
+     },
+     {
       "name": "decision_record.md",
       "href": "files/runs/ets_electricity/decision_record.md",
       "what": "The decisions of the eight agents with their reasons"
@@ -9053,6 +9068,11 @@ window.SITE = {
      ]
     },
     "files": [
+     {
+      "name": "analysis.R",
+      "href": "files/runs/kyoto_2005/analysis.R",
+      "what": "The analysis as R code: the design and the equation of every estimate of the run"
+     },
      {
       "name": "decision_record.md",
       "href": "files/runs/kyoto_2005/decision_record.md",
@@ -11454,6 +11474,11 @@ window.SITE = {
     },
     "files": [
      {
+      "name": "analysis.R",
+      "href": "files/runs/climate_ministries/analysis.R",
+      "what": "The analysis as R code: the design and the equation of every estimate of the run"
+     },
+     {
       "name": "decision_record.md",
       "href": "files/runs/climate_ministries/decision_record.md",
       "what": "The decisions of the eight agents with their reasons"
@@ -13612,6 +13637,11 @@ window.SITE = {
      ]
     },
     "files": [
+     {
+      "name": "analysis.R",
+      "href": "files/runs/kyoto_ratification/analysis.R",
+      "what": "The analysis as R code: the design and the equation of every estimate of the run"
+     },
      {
       "name": "decision_record.md",
       "href": "files/runs/kyoto_ratification/decision_record.md",
