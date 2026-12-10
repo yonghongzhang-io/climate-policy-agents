@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Climate Policy Agents</title>
-<meta name="claude:search" content="Climate Policy Agents is the page of a research project on a multi-agent system that estimates the effect of a climate policy on emissions. Pick one of six policies to see its treated and comparison countries on a globe, the main result of the stored run with its design, descriptives (the outcome by year for the treated and the comparison group, the estimate over time), the robustness checks, and every attempt of four systems. Black page with thin rules: the title and the research question, the policies as buttons, a dark globe beside the panel of the stored run.">
+<title>Climate Policy Agent</title>
+<meta name="claude:search" content="Climate Policy Agent is the page of a research project on a multi-agent system that estimates the effect of a climate policy on emissions. Pick one of six policies to see its treated and comparison countries on a globe, the main result of the stored run with its design, descriptives (the outcome by year for the treated and the comparison group, the estimate over time), the robustness checks, and a comparison of the four systems. Black page with thin rules in one column: the title and the research question, the policies as buttons, the main result of the stored run, then a dark globe.">
 <meta name="description" content="A multi-agent system for the causal evaluation of climate policy: difference-in-differences estimates of the effect of six climate policies on CO2 emissions, compared with reference estimates.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=87bf6604c7">
+<link rel="stylesheet" href="style.css?v=5a187f2385">
 </head>
 <body>
 <a class="skip" href="#explore">Skip to the main result</a>
 
 <header class="bar" id="bar">
-  <a class="wordmark" href="#top">Climate Policy Agents</a>
+  <a class="wordmark" href="#top">Climate Policy Agent</a>
   <nav aria-label="Main">
-    <a href="#explore">Main result</a>
-    <a href="#descriptives">Descriptives</a>
+    <a href="#data">Data</a>
+    <a href="#identification-strategy">Identification strategy</a>
+    <a href="#results">Results</a>
     <a href="#robustness">Robustness checks</a>
+    <a href="#runs">Comparison</a>
     <a href="#agents">Our multi-agent system</a>
-    <a href="#runs">All runs</a>
-    <a href="#figures">Figures</a>
   </nav>
   <label class="field" for="policy-select"><span>Policy</span>
     <select id="policy-select"></select>
@@ -35,7 +35,7 @@
   <canvas class="globe-back" id="globe-hero" aria-hidden="true"></canvas>
   <div class="head">
     <div>
-      <h1>Climate Policy Agents</h1>
+      <h1>Climate Policy Agent</h1>
       <p class="lead">Can an eight-agent system help researchers estimate the effect of a climate policy on emissions and judge how much of the observed change can be attributed to the policy?</p>
     </div>
   </div>
@@ -47,7 +47,7 @@
 
 <main>
 
-  <section class="explore" id="explore" aria-labelledby="panel-title">
+  <section class="explore" id="explore" aria-label="Question and main result">
     <div class="stage">
       <div class="map" id="map">
         <canvas id="globe" role="img" aria-label="Globe with the treated countries and the comparison group of the stored run"></canvas>
@@ -58,41 +58,23 @@
         </ul>
         <p class="map-hint">Drag the globe to turn it.</p>
       </div>
-      <div class="card question-card" id="question-card"></div>
-      <div class="card">
-        <h3>Design recorded by the agents</h3>
-        <dl class="design" id="design"></dl>
+      <div class="panel" role="region" aria-label="Question and main result">
+        <div class="panel-head">
+          <span>Stored run of the multi-agent system</span>
+          <span class="kind" id="panel-kind"></span>
+        </div>
+        <div class="panel-body">
+          <div class="question-card" id="question-card"></div>
+          <h3 class="sec">Main result</h3>
+          <p class="result" id="result-top"></p>
+          <p class="sub"><a href="#results">The estimate, the reference and the interpretation are under Results.</a></p>
+        </div>
       </div>
     </div>
-
-    <aside class="panel" aria-label="Stored run">
-      <div class="panel-head">
-        <span>Stored run of the multi-agent system</span>
-        <span class="kind" id="panel-kind"></span>
-      </div>
-      <div class="panel-body">
-        <div class="pills">
-          <button type="button" data-report="1">Report</button>
-          <a href="#files-title">Output files</a>
-        </div>
-        <h2 id="panel-title"></h2>
-        <p class="sub" id="run-line"></p>
-
-        <h3 class="sec">Main result</h3>
-        <p class="result" id="result-line"></p>
-        <table class="kv" id="result-table"></table>
-
-        <h3 class="sec">Interpretation by agent 8</h3>
-        <div class="card inset">
-          <p class="badge-line" id="identification"></p>
-          <p class="answer" id="answer"></p>
-        </div>
-      </div>
-    </aside>
   </section>
 
-  <section class="band" id="descriptives" aria-labelledby="descriptives-title">
-    <h2 class="sec" id="descriptives-title">Descriptives</h2>
+  <section class="band" id="data" aria-labelledby="data-title">
+    <h2 class="sec" id="data-title">Data and descriptives</h2>
     <p class="hint" id="descriptives-hint"></p>
     <div class="pair">
       <div class="card">
@@ -102,15 +84,51 @@
         <p class="note" id="trend-note"></p>
       </div>
       <div class="card">
+        <h3>Means before and after the policy</h3>
+        <div class="table-scroll"><table class="numbers" id="means-table"></table></div>
+        <p class="note" id="means-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="identification-strategy" aria-labelledby="identification-title">
+    <h2 class="sec" id="identification-title">Identification strategy</h2>
+    <p class="hint">The design of the stored run: the treated countries and the comparison group, the outcome, the years before and after the policy, the model and the inference.</p>
+    <div class="card">
+      <h3>Design of the stored run</h3>
+      <dl class="design" id="design"></dl>
+    </div>
+  </section>
+
+  <section class="band" id="results" aria-labelledby="results-title">
+    <h2 class="sec" id="results-title">Results</h2>
+    <div class="pair">
+      <div class="panel" role="region" aria-label="Stored run">
+        <div class="panel-body">
+          <div class="pills">
+            <button type="button" data-report="1">Report</button>
+            <a href="#files-title">Output files</a>
+          </div>
+          <h3 class="run-name" id="panel-title"></h3>
+          <p class="sub" id="run-line"></p>
+          <p class="result" id="result-line"></p>
+          <table class="kv" id="result-table"></table>
+        </div>
+      </div>
+      <div class="card">
         <h3 id="event-title">Estimate over time</h3>
         <div class="chart" id="event-chart"></div>
         <p class="note" id="event-note"></p>
       </div>
     </div>
     <div class="card">
-      <h3>Means before and after the policy</h3>
-      <div class="table-scroll"><table class="numbers" id="means-table"></table></div>
-      <p class="note" id="means-note"></p>
+      <h3>Interpretation written by the multi-agent system</h3>
+      <p class="badge-line" id="identification"></p>
+      <p class="answer" id="answer"></p>
+    </div>
+    <div class="card">
+      <h3 id="files-title">Output files of the stored run</h3>
+      <ul class="files" id="files"></ul>
     </div>
   </section>
 
@@ -123,8 +141,19 @@
       <p class="note" id="robust-note"></p>
     </div>
     <div class="card">
-      <h3>The checks as agent 6 recorded them</h3>
+      <h3>The checks of the stored run</h3>
       <div class="table-scroll"><table class="records" id="robust-table"></table></div>
+    </div>
+  </section>
+
+  <section class="band" id="runs" aria-labelledby="runs-title">
+    <h2 class="sec" id="runs-title"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="7" cy="8" r="1.6"/><circle cx="12" cy="14" r="1.6"/><circle cx="17" cy="9" r="1.6"/><path d="M3 20h18"/></svg></span>Comparison of the systems</h2>
+    <p class="hint" id="runs-hint"></p>
+    <div class="card">
+      <div class="chart" id="runs-chart"></div>
+      <div class="key" id="runs-key"></div>
+      <div class="reader-only"><table id="runs-table"></table></div>
+      <p class="note" id="runs-note"></p>
     </div>
   </section>
 
@@ -137,20 +166,6 @@
       <h3>Records of the eight agents</h3>
       <div class="tabs" id="step-tabs" role="tablist" aria-label="Steps"></div>
       <div id="step-body"></div>
-    </div>
-  </section>
-
-  <section class="band" id="runs" aria-labelledby="runs-title">
-    <h2 class="sec" id="runs-title"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="7" cy="8" r="1.6"/><circle cx="12" cy="14" r="1.6"/><circle cx="17" cy="9" r="1.6"/><path d="M3 20h18"/></svg></span>All runs on this policy</h2>
-    <p class="hint" id="runs-hint"></p>
-    <div class="card">
-      <div class="chart" id="runs-chart"></div>
-      <div class="key" id="runs-key"></div>
-      <div class="table-scroll"><table id="runs-table"></table></div>
-    </div>
-    <div class="card">
-      <h3 id="files-title">Output files of the stored run</h3>
-      <ul class="files" id="files"></ul>
     </div>
   </section>
 
@@ -184,7 +199,7 @@
 </main>
 
 <footer class="foot">
-  <span class="wordmark">Climate Policy Agents</span>
+  <span class="wordmark">Climate Policy Agent</span>
   <span id="foot-version"></span>
 </footer>
 
@@ -205,7 +220,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script src="world.js?v=82ca96701d"></script>
-<script src="data.js?v=fc3699cbef"></script>
-<script src="app.js?v=a6f54b07cc"></script>
+<script src="data.js?v=a32d0d130b"></script>
+<script src="app.js?v=1da855679a"></script>
 </body>
 </html>

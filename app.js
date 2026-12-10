@@ -9,7 +9,7 @@
   let step = 1;             // the agent whose record is shown
   // The page is black: the charts take their inks from the stylesheet's palette, and each system keeps
   // the hue it has in the report, lightened so that it reads on the dark ground.
-  const INK = { text: "#e6ecf1", muted: "#979797", faint: "#747474", grid: "rgba(255,255,255,0.08)", band: "rgba(255,255,255,0.10)", data: "#8fbab8", card: "#0b0b0b" };
+  const INK = { text: "#e6ecf1", txt: "#c6c6c6", muted: "#979797", faint: "#747474", grid: "rgba(255,255,255,0.08)", band: "rgba(255,255,255,0.10)", data: "#8fbab8", card: "#0b0b0b" };
   const ON_DARK = { "Single-call LLM": "#84c792", "Simple ReAct agent": "#93bbe3", "Simple ReAct agent without the reporting format": "#e69f88",
     "Simple ReAct agent with the reporting format": "#93bbe3", "Customized LLM": "#b9a0ee", "Multi-agent system": "#ebbb4d" };
   const colourOf = (name) => ON_DARK[name] || "#cfd4d4";
@@ -116,7 +116,9 @@
     $("question-card").replaceChildren(
       el("p", { class: "q", text: current.question }),
       el("p", { text: current.policy }),
-      el("p", { class: "ref", text: "Reference estimate: " + fixed(r.estimate, 3) + " log points (reference range " + fixed(r.low, 3) + " to " + fixed(r.high, 3) + ")." }));
+      el("p", { class: "ref" }, "Reference estimate: " + fixed(r.estimate, 3) + " log points (reference range " + fixed(r.low, 3) + " to " + fixed(r.high, 3) + ")" +
+        (r.source.short ? ", adapted to the country panel from " : ", from our own reference analysis."),
+        ...(r.source.short ? [el("a", { href: r.source.doi, target: "_blank", rel: "noopener", text: r.source.short }), "."] : [])));
 
     $("run-line").textContent = "Run " + d.number + " of " + d.date +
       (current.kind === "Benchmark case" ? " (the run of the seeded reading sample)." : " (the first run of that day).") +
@@ -138,13 +140,15 @@
     $("result-line").textContent = "Estimated effect of the policy on " + x.outcome + ", " + treatedLabel(d) + " against " +
       x.comparison.countries + " comparison countries: " + size + (s.interval ? ", interval " + interval : "") +
       (s.p_value != null ? ", p " + (s.p_value < 0.001 ? "" : "= ") + pText(s.p_value) : "") + ".";
+    $("result-top").textContent = $("result-line").textContent;
     const rows = [["Estimate", size]];
     if (s.standard_error != null) rows.push(["Standard error", fixed(s.standard_error, 3)]);
     rows.push(["Interval" + (s.level ? " (" + s.level + "%)" : ""), interval], ["p-value", pText(s.p_value)]);
     if (s.method) rows.push(["Inference", s.method]);
     rows.push(["Reference estimate", fixed(r.estimate, 3) + " (range " + fixed(r.low, 3) + " to " + fixed(r.high, 3) + ")"],
-      ["Distance from the reference", gap == null ? "not reported" : fixed(gap, 3) + ", " + (inside ? "inside" : "outside") + " the reference range"]);
-    $("result-table").replaceChildren(el("tbody", {}, ...rows.map(([k, v]) => el("tr", {}, el("th", { scope: "row", text: k }), el("td", { text: v })))));
+      ["Distance from the reference", gap == null ? "not reported" : fixed(gap, 3) + ", " + (inside ? "inside" : "outside") + " the reference range"],
+      ["Source of the reference", r.source.doi ? el("a", { href: r.source.doi, target: "_blank", rel: "noopener", text: r.source.text }) : r.source.text]);
+    $("result-table").replaceChildren(el("tbody", {}, ...rows.map(([k, v]) => el("tr", {}, el("th", { scope: "row", text: k }), el("td", {}, v)))));
   }
 
   function valueNode(v) {
@@ -156,7 +160,14 @@
 
   function drawDesign() {
     const nodes = [];
-    for (const row of current.demo.design) { nodes.push(el("dt", { text: row.label })); nodes.push(el("dd", {}, valueNode(row.value))); }
+    for (const row of current.demo.design) {
+      const dd = el("dd", {}, valueNode(row.value));
+      if (row.recorded != null) {
+        const raw = typeof row.recorded === "object" ? JSON.stringify(row.recorded.json, null, 1) : String(row.recorded);
+        dd.append(el("details", {}, el("summary", { text: "Show the recorded value" }), el("pre", { text: raw })));
+      }
+      nodes.push(el("dt", { text: row.label })); nodes.push(dd);
+    }
     $("design").replaceChildren(...nodes);
   }
 
@@ -243,7 +254,7 @@
       (x.left_out.length ? " Years the run left out: " + x.left_out.join(", ") + "." : "");
     $("descriptives-hint").textContent = "The data behind the stored run: " + x.outcome + ", " + (roster ? "the " + x.treated.countries + " treated countries" : d.countries.treated[0]) +
       " and the comparison group of " + x.comparison.countries + " countries, " + x.years[0] + "–" + x.years[x.years.length - 1] +
-      ", from the country panel of Stechemesser et al. (2024), and the estimate of the stored run over time.";
+      ", from the country panel of Stechemesser et al. (2024).";
   }
 
   function drawMeans() {
@@ -268,30 +279,46 @@
     const number3 = (v) => fixed(v, 3);
     const main = { name: "Main estimate", estimate: s.estimate, interval: s.interval, p_value: s.p_value, unit: "log points", main: true, note: "" };
     const drawn = [main].concat(d.robustness.filter((c) => c.unit === "log points" && (c.estimate != null || c.range)));
-    const W = 1060, rowH = 27, m = { l: 400, r: 96, t: 10, b: 42 }, H = m.t + m.b + rowH * drawn.length;
+    // The chart follows the forest plot of my report (Figure A2): a square for the estimate, a thin line for
+    // the interval, a solid line at zero, a dashed line at the value the rows are compared with (here the
+    // main estimate), and the estimate with its interval and the p-value as columns on the right.
+    const W = 1060, rowH = 26, m = { l: 404, r: 262, t: 40, b: 44 }, H = m.t + m.b + rowH * drawn.length;
     const values = drawn.flatMap((c) => [c.estimate, ...(c.interval || []), ...(c.range || [])]).filter((v) => v != null).concat([0]);
-    let lo = Math.min(...values), hi = Math.max(...values); const pad = (hi - lo) * 0.05 || 0.05; lo -= pad; hi += pad;
+    let lo = Math.min(...values), hi = Math.max(...values); const pad = (hi - lo) * 0.06 || 0.05; lo -= pad; hi += pad;
     const X = (v) => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
-    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Estimates of the robustness checks of the stored run beside its main estimate, in log points" });
-    const xt = ticks(lo, hi, 8);
+    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Forest plot of the robustness checks of the stored run beside its main estimate, in log points" });
+    const colEstimate = W - m.r + 22, colP = W - 52;
+    g.append(svg("text", { x: 0, y: 16, class: "col-head" }, "Check"));
+    g.append(svg("text", { x: colEstimate, y: 16, class: "col-head" }, "Estimate (interval)"));
+    g.append(svg("text", { x: colP, y: 16, class: "col-head" }, "p-value"));
+    const xt = ticks(lo, hi, 6);
     for (const v of xt.values) {
-      g.append(svg("line", { x1: X(v), x2: X(v), y1: H - m.b, y2: H - m.b + 5, stroke: INK.faint }));
+      g.append(svg("line", { x1: X(v), x2: X(v), y1: H - m.b, y2: H - m.b + 5, stroke: INK.muted }));
       g.append(svg("text", { x: X(v), y: H - m.b + 19, "text-anchor": "middle" }, minus(v.toFixed(xt.digits))));
     }
-    g.append(svg("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: INK.faint }));
-    g.append(svg("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title" }, "Estimate (log points)"));
-    g.append(svg("line", { x1: X(0), x2: X(0), y1: m.t, y2: H - m.b, stroke: INK.faint, "stroke-width": 1 }));
-    if (s.estimate != null) g.append(svg("line", { x1: X(s.estimate), x2: X(s.estimate), y1: m.t, y2: H - m.b, stroke: INK.text, "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
+    g.append(svg("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: INK.muted }));
+    g.append(svg("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title" }, "Effect estimate (log points)"));
+    g.append(svg("line", { x1: X(0), x2: X(0), y1: m.t - 8, y2: H - m.b, stroke: INK.text, "stroke-width": 1.2 }));
+    if (s.estimate != null) {
+      g.append(svg("line", { x1: X(s.estimate), x2: X(s.estimate), y1: m.t - 8, y2: H - m.b, stroke: INK.muted, "stroke-width": 1.2, "stroke-dasharray": "4 3" }));
+      g.append(svg("text", { x: X(s.estimate), y: 16, "text-anchor": "middle", class: "ref-label" }, "Main " + number3(s.estimate)));
+    }
     drawn.forEach((c, i) => {
       const cy = m.t + rowH * i + rowH / 2;
-      if (i) g.append(svg("line", { x1: 0, x2: W, y1: m.t + rowH * i, y2: m.t + rowH * i, stroke: INK.grid }));
-      const short = c.name.length > 56 ? c.name.slice(0, 55).trimEnd() + "…" : c.name;
+      const short = c.name.length > 60 ? c.name.slice(0, 59).trimEnd() + "…" : c.name;
       g.append(svg("text", { x: 0, y: cy + 4, class: "row-label", "font-weight": c.main ? 700 : 400 }, short));
       const bar = c.interval || c.range;
-      if (bar) g.append(svg("line", { x1: X(bar[0]), x2: X(bar[1]), y1: cy, y2: cy, stroke: c.main ? INK.text : INK.muted, "stroke-width": c.main ? 2 : 1.5 }));
-      if (c.estimate != null) g.append(svg("circle", { cx: X(c.estimate), cy, r: c.main ? 5 : 4.5, fill: c.main ? INK.text : c.falsification ? INK.card : INK.data,
-        stroke: c.main ? INK.card : c.falsification ? INK.data : INK.card, "stroke-width": c.falsification && !c.main ? 2 : 1.5 }));
-      g.append(svg("text", { x: W - m.r + 12, y: cy + 4 }, c.estimate != null ? number3(c.estimate) : "range"));
+      if (bar) g.append(svg("line", { x1: X(bar[0]), x2: X(bar[1]), y1: cy, y2: cy, stroke: INK.txt, "stroke-width": 1 }));
+      if (c.estimate != null) {
+        const side = c.main ? 11 : 10;
+        g.append(svg("rect", { x: X(c.estimate) - side / 2, y: cy - side / 2, width: side, height: side,
+          fill: c.main ? INK.text : c.falsification ? INK.card : INK.data, stroke: c.main || !c.falsification ? INK.card : INK.data, "stroke-width": c.falsification && !c.main ? 1.8 : 1.2 }));
+      }
+      const text = c.estimate != null
+        ? number3(c.estimate) + (c.interval ? " (" + number3(c.interval[0]) + ", " + number3(c.interval[1]) + ")" : " (not reported)")
+        : c.range ? number3(c.range[0]) + " to " + number3(c.range[1]) + " (range)" : "not reported";
+      g.append(svg("text", { x: colEstimate, y: cy + 4, class: "row-label", "font-weight": c.main ? 700 : 400 }, text));
+      if (c.p_value != null) g.append(svg("text", { x: colP, y: cy + 4, class: "row-label", "font-weight": c.main ? 700 : 400 }, pText(c.p_value)));
       const lines = [c.name, c.estimate != null ? "Estimate " + number3(c.estimate) : "No single estimate"];
       if (c.interval) lines.push("Interval " + number3(c.interval[0]) + " to " + number3(c.interval[1]));
       if (c.range) lines.push("Range " + number3(c.range[0]) + " to " + number3(c.range[1]));
@@ -303,12 +330,12 @@
     });
     $("robust-chart").replaceChildren(g);
     $("robust-key").replaceChildren(
-      el("span", {}, el("i", { class: "k-dot", style: "background:" + INK.text }), "main estimate"),
-      el("span", {}, el("i", { class: "k-dot", style: "background:" + INK.data }), "check"),
-      el("span", {}, el("i", { class: "k-dot hollow", style: "border-color:" + INK.data }), "falsification test"),
-      el("span", {}, el("i", { class: "k-ref" }), "main estimate " + number3(s.estimate)), el("span", {}, el("i", { class: "k-zero" }), "zero"));
+      el("span", {}, el("i", { class: "k-sq", style: "background:" + INK.text }), "main estimate"),
+      el("span", {}, el("i", { class: "k-sq", style: "background:" + INK.data }), "check"),
+      el("span", {}, el("i", { class: "k-sq hollow", style: "border-color:" + INK.data }), "falsification test"),
+      el("span", {}, el("i", { class: "k-ref muted" }), "main estimate " + number3(s.estimate)), el("span", {}, el("i", { class: "k-zero strong" }), "zero"));
     const elsewhere = d.robustness.length - (drawn.length - 1);
-    $("robust-note").textContent = "Lines: the interval of each estimate as the run recorded it, or the range of a check that gives several estimates." +
+    $("robust-note").textContent = "Each row is one check. Squares show the estimate and lines the interval the run recorded, in log points; a square without a line has no recorded interval, and a line without a square is the range of a check that gives several estimates. The dashed line is the main estimate and the solid line is zero." +
       (elsewhere ? " " + elsewhere + (elsewhere === 1 ? " check in another unit is" : " checks in another unit are") + " in the table only." : "");
 
     const cell = (c) => {
@@ -381,27 +408,36 @@
   // ---------- chart and table: all runs on the policy ----------
   function drawRuns() {
     const c = current, r = c.reference, systems = c.counts.map((x) => x.system);
-    $("runs-hint").textContent = "Every attempt of the " + systems.length + " systems on this policy (" + c.counts[0].attempts + " each), in log points. " +
-      "A point is the main estimate of one run" + (c.id === "uk_cps" ? "." : ", reproduced from the recorded design for the agents.");
-    const W = 1060, rowH = 52, m = { l: 232, r: 170, t: 12, b: 42 }, H = m.t + m.b + rowH * systems.length;
+    $("runs-hint").textContent = "Shown are the estimates of our multi-agent system and of the other systems on this policy, in log points, " +
+      "with the reference estimate and its range. Each point is one run; every system ran " + c.counts[0].attempts + " times.";
+    $("runs-note").textContent = "The columns count the runs of each system: with a comparable estimate, within 0.05 and within 0.20 log points of the reference estimate, and inside the reference range." +
+      (c.id === "uk_cps" ? "" : " For the three agent systems a point is the estimate reproduced from the design the run recorded.");
+    // One figure for the comparison, in the form of the forest plot of the checks: a row per system with
+    // its runs as points, and the counts of the row as columns on the right. The table of the same counts
+    // stays in the page for screen readers only.
+    const W = 1060, rowH = c.counts[0].attempts > 10 ? 64 : 44, m = { l: 180, r: 440, t: 40, b: 44 }, H = m.t + m.b + rowH * systems.length;
     const values = c.runs.filter((x) => x.estimate != null).map((x) => x.estimate).concat([r.low, r.high, r.estimate, 0]);
-    let lo = Math.min(...values), hi = Math.max(...values); const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+    let lo = Math.min(...values), hi = Math.max(...values); const pad = (hi - lo) * 0.07; lo -= pad; hi += pad;
     const X = (v) => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
-    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Estimates of all runs on this policy, by system, with the reference range" });
-    g.append(svg("rect", { x: X(r.low), y: m.t, width: Math.max(1, X(r.high) - X(r.low)), height: H - m.t - m.b, fill: INK.band }));
-    const xt = ticks(lo, hi, 8);
+    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Estimates of the systems on this policy, by run, with the reference range and the counts of each system" });
+    const columns = [["Comparable", (x) => x.comparable], ["Within 0.05", (x) => x.within_005], ["Within 0.20", (x) => x.within_020], ["In the range", (x) => x.in_range]];
+    const colX = (k) => W - m.r + 34 + k * 102;
+    g.append(svg("text", { x: 0, y: 16, class: "col-head" }, "System"));
+    columns.forEach(([title], k) => g.append(svg("text", { x: colX(k), y: 16, class: "col-head" }, title)));
+    g.append(svg("rect", { x: X(r.low), y: m.t - 8, width: Math.max(1, X(r.high) - X(r.low)), height: H - m.t - m.b + 8, fill: INK.band }));
+    const xt = ticks(lo, hi, 5);
     for (const v of xt.values) {
-      g.append(svg("line", { x1: X(v), x2: X(v), y1: H - m.b, y2: H - m.b + 5, stroke: INK.faint }));
+      g.append(svg("line", { x1: X(v), x2: X(v), y1: H - m.b, y2: H - m.b + 5, stroke: INK.muted }));
       g.append(svg("text", { x: X(v), y: H - m.b + 19, "text-anchor": "middle" }, minus(v.toFixed(xt.digits))));
     }
-    g.append(svg("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: INK.faint }));
+    g.append(svg("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: INK.muted }));
     g.append(svg("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title" }, "Effect estimate (log points)"));
-    g.append(svg("line", { x1: X(0), x2: X(0), y1: m.t, y2: H - m.b, stroke: INK.faint, "stroke-width": 1 }));
-    g.append(svg("line", { x1: X(r.estimate), x2: X(r.estimate), y1: m.t, y2: H - m.b, stroke: INK.text, "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
+    g.append(svg("line", { x1: X(0), x2: X(0), y1: m.t - 8, y2: H - m.b, stroke: INK.text, "stroke-width": 1.2 }));
+    g.append(svg("line", { x1: X(r.estimate), x2: X(r.estimate), y1: m.t - 8, y2: H - m.b, stroke: INK.muted, "stroke-width": 1.2, "stroke-dasharray": "4 3" }));
+    g.append(svg("text", { x: X(r.estimate), y: 16, "text-anchor": "middle", class: "ref-label" }, "Ref. " + fixed(r.estimate, 3)));
 
     systems.forEach((name, i) => {
-      const cy = m.t + rowH * i + rowH / 2, colour = colourOf(name);
-      if (i) g.append(svg("line", { x1: 0, x2: W, y1: m.t + rowH * i, y2: m.t + rowH * i, stroke: INK.grid }));
+      const cy = m.t + rowH * i + rowH / 2, colour = colourOf(name), count = c.counts.find((x) => x.system === name);
       const label = svg("text", { x: 0, y: cy + 4, class: "row-label" });
       const words = name.replace("Simple ReAct agent with", "Simple ReAct agent,|with").replace("Simple ReAct agent without", "Simple ReAct agent,|without").split("|");
       words.forEach((w, k) => label.append(svg("tspan", { x: 0, dy: k === 0 ? (words.length > 1 ? -6 : 0) : 14 }, w)));
@@ -423,18 +459,18 @@
         hover(dot, [name, "Estimate " + fixed(p.d.estimate, 3), "Distance from the reference " + fixed(Math.abs(p.d.estimate - r.estimate), 3), inside ? "Inside the reference range" : "Outside the reference range"]);
         g.append(dot);
       }
-      const missing = mine.length - dots.length;
-      g.append(svg("text", { x: W - m.r + 12, y: cy + 4 }, missing ? missing + " without an estimate" : ""));
+      columns.forEach(([, value], k) => g.append(svg("text", { x: colX(k), y: cy + 4, class: "row-label" }, value(count) + " of " + count.attempts)));
     });
     $("runs-chart").replaceChildren(g);
 
     $("runs-key").replaceChildren(
-      el("span", {}, el("i", { class: "k-band" }), "reference range"), el("span", {}, el("i", { class: "k-ref" }), "reference estimate " + fixed(r.estimate, 3)),
-      el("span", {}, el("i", { class: "k-zero" }), "zero"));
+      el("span", {}, el("i", { class: "k-dot", style: "background:" + INK.muted }), "one run"),
+      el("span", {}, el("i", { class: "k-band" }), "reference range"), el("span", {}, el("i", { class: "k-ref muted" }), "reference estimate " + fixed(r.estimate, 3)),
+      el("span", {}, el("i", { class: "k-zero strong" }), "zero"));
 
     const head = el("tr", {}, ...["System", "Attempts", "Comparable", "Within 0.05", "Within 0.20", "Inside the reference range"].map((t) => el("th", { text: t })));
     const body = c.counts.map((x) => el("tr", {},
-      el("td", {}, el("span", { class: "swatch", style: "background:" + colourOf(x.system) }), x.system),
+      el("td", {}, x.system),
       el("td", { text: x.attempts }), el("td", { text: x.comparable }), el("td", { text: x.within_005 }), el("td", { text: x.within_020 }), el("td", { text: x.in_range })));
     $("runs-table").replaceChildren(el("thead", {}, head), el("tbody", {}, ...body));
   }
