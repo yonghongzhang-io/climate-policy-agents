@@ -258,9 +258,10 @@
     // "the United Kingdom", "Germany": the names that take an article in a sentence
     const named = { "United Kingdom": "the United Kingdom", "United States": "the United States", "Netherlands": "the Netherlands" };
     const treatedName = roster ? x.treated.countries + " treated countries" : (named[d.countries.treated[0]] || d.countries.treated[0]);
-    $("descriptives-hint").textContent = "The analysis uses " + x.outcome + " for " + treatedName + " and " + x.comparison.countries +
+    $("descriptives-hint").replaceChildren("The analysis uses " + x.outcome + " for " + treatedName + " and " + x.comparison.countries +
       " comparison countries over the period " + x.years[0] + "–" + x.years[x.years.length - 1] +
-      ", based on the country-level panel data from Stechemesser et al. (2024).";
+      ", based on the country-level panel data from ",
+      el("a", { href: "https://doi.org/10.1126/science.adl6547", target: "_blank", rel: "noopener", text: "Stechemesser et al. (2024)" }), ".");
   }
 
   function drawMeans() {
