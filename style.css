@@ -285,3 +285,6 @@ ul.plain li { margin-bottom: 4px; }
 .notice p { max-width: none; margin: 0; }
 .notice p:first-child { grid-row: span 2; }
 @media (max-width: 1080px) { .notice { grid-template-columns: minmax(0, 1fr); } .notice p:first-child { grid-row: auto; } }
+
+/* Under the title of the interpretation card: who wrote the text. */
+.byline { margin: -4px 0 12px; color: var(--muted); font-size: 13px; }

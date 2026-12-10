@@ -174,7 +174,7 @@
   function drawAnswer() {
     const d = current.demo;
     $("identification").replaceChildren(
-      document.createTextNode("Identification after the checks: "), el("span", { class: "badge", text: d.identification || "not recorded" }));
+      document.createTextNode("Causal identification: "), el("span", { class: "badge", text: d.identification || "not recorded" }));
     $("answer").textContent = d.answer || "No interpretation was recorded.";
   }
 
