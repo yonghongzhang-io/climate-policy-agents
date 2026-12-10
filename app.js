@@ -112,6 +112,9 @@
     $("panel-title").textContent = current.name;
     $("panel-kind").textContent = current.kind;
     turnGlobeTo(current);
+    // the legend of the globe: one treated country or several, and a note where the run compares with countries that adopt later
+    $("legend-treated").textContent = d.countries.treated.length === 1 ? "Treated country" : "Treated countries";
+    $("legend-note").hidden = !d.design.some((row) => row.label === "Comparison rule" && row.recorded === "not_yet_treated");
 
     // The panel of the first screen: the question, the main result, the reference beside it, then the policy
     $("question-card").replaceChildren(el("p", { class: "q", text: current.question }));
@@ -604,7 +607,7 @@
       const hit = where && atlas.find((f) => globe.roles.has(f.properties.name) && d3.geoContains(f, where));
       if (!hit) { hideTip(); return; }
       const role = globe.roles.get(hit.properties.name);
-      showTip(e, [globe.names.get(hit.properties.name), role === "treated" ? "Treated" : role === "comparison" ? "Comparison group of the stored run" : "In the analysis sample, not in this run's design"]);
+      showTip(e, [globe.names.get(hit.properties.name), role === "treated" ? "Treated country" : role === "comparison" ? "Comparison country" : "Other country in the dataset"]);
     });
     canvas.addEventListener("pointerleave", hideTip);
     window.addEventListener("resize", drawGlobes);

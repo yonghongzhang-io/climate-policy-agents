@@ -76,6 +76,8 @@ h1 { font-size: clamp(32px, 4.3vw, 50px); line-height: 1.05; letter-spacing: -0.
 .legend { list-style: none; margin: 0; padding: 9px 12px; position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--txt);
   background: #05060799; backdrop-filter: blur(6px); border: 1px solid var(--edge); border-radius: 6px; }
 .legend li { display: flex; align-items: center; gap: 8px; }
+.legend li[hidden] { display: none; }
+.legend .legend-note { display: block; max-width: 30ch; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--edge); color: var(--muted); font-size: 12px; line-height: 1.4; }
 .legend i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
 .k-treated { background: #dda085; }
 .k-comparison { background: #3f6462; box-shadow: inset 0 0 0 1px #7fc0ba; }
@@ -259,6 +261,8 @@ ul.plain li { margin-bottom: 4px; }
 /* the first screen: the globe with the question and the main result beside it; the panel is as tall as its text, nothing scrolls inside it */
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 450px; gap: 18px; align-items: stretch; }
 .stage .map { height: auto; min-height: clamp(380px, 58vh, 600px); }
+/* below 1080 pixels the globe stands above the panel (this rule has to follow the two above) */
+@media (max-width: 1080px) { .stage { grid-template-columns: minmax(0, 1fr); } .stage .map { min-height: 400px; } }
 .panel .question-card { padding: 0 0 6px; border-bottom: 1px solid var(--line); }
 .panel .question-card .q { font-size: 18px; }
 .panel .question-card p { font-size: 15px; }

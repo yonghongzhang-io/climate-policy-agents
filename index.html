@@ -9,7 +9,7 @@
 <meta name="description" content="A multi-agent system for the causal evaluation of climate policy: difference-in-differences estimates of the effect of six climate policies on CO2 emissions, compared with reference estimates.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=debac83e9e">
+<link rel="stylesheet" href="style.css?v=91ef36f1bc">
 </head>
 <body>
 <a class="skip" href="#explore">Skip to the main result</a>
@@ -50,13 +50,14 @@
   <section class="explore" id="explore" aria-label="Question and main result">
     <div class="stage">
       <div class="map" id="map">
-        <canvas id="globe" role="img" aria-label="Globe with the treated countries and the comparison group of the stored run"></canvas>
+        <canvas id="globe" role="img" aria-label="Globe with the treated countries and the comparison countries"></canvas>
         <ul class="legend" aria-label="Colours of the globe">
-          <li><i class="k-treated"></i>Treated</li>
-          <li><i class="k-comparison"></i>Comparison group of the stored run</li>
-          <li><i class="k-sample"></i>Other countries of the analysis sample</li>
+          <li><i class="k-treated"></i><span id="legend-treated">Treated countries</span></li>
+          <li><i class="k-comparison"></i>Comparison countries</li>
+          <li><i class="k-sample"></i>Other countries in the dataset</li>
+          <li class="legend-note" id="legend-note" hidden>Countries that adopt the policy later also serve as comparison countries in the years before they adopt.</li>
         </ul>
-        <p class="map-hint">Drag the globe to turn it.</p>
+        <p class="map-hint">Drag to rotate the globe.</p>
       </div>
       <div class="panel" role="region" aria-label="Question and main result">
         <div class="panel-head">
@@ -225,6 +226,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script src="world.js?v=82ca96701d"></script>
 <script src="data.js?v=03ec5bf269"></script>
-<script src="app.js?v=f34923fdf5"></script>
+<script src="app.js?v=324e40d00d"></script>
 </body>
 </html>
