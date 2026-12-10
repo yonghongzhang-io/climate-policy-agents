@@ -634,7 +634,10 @@
 
   // ---------- start ----------
   $("report-meta").textContent = "Fourth report of the agent comparison, working draft. The systems are frozen as " + S.tag + " (commit " + S.commit + ").";
-  $("foot-version").textContent = "Research prototype · stored runs of " + S.tag;
+  // the footer: the month of the latest stored run, as the state of the work the page shows
+  const latestRun = S.cases.map((c) => c.demo.date).sort().pop();
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  $("foot-version").textContent = "Research prototype · " + MONTHS[Number(latestRun.slice(5, 7)) - 1] + " " + latestRun.slice(0, 4);
   drawPipeline(); drawCases(); drawGallery();
   const fromHash = /^#policy-/.test(location.hash) ? location.hash.slice(8).replace(/-/g, "_") : null;
   const wanted = fromHash || new URLSearchParams(location.search).get("case");
