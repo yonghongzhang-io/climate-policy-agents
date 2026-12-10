@@ -76,7 +76,7 @@
     document.querySelectorAll(".agent").forEach((b) => b.setAttribute("aria-pressed", String(!already && Number(b.dataset.n) === n)));
     if (already) { box.hidden = true; return; }
     const route = current.route === "roster" ? "roster" : "single";
-    const jump = el("button", { class: "button ghost", type: "button", text: "See what agent " + n + " recorded in the stored run" });
+    const jump = el("button", { class: "button ghost", type: "button", text: "See what agent " + n + " recorded in this run" });
     jump.addEventListener("click", () => { selectStep(n); $("step-tabs").scrollIntoView({ behavior: "smooth", block: "center" }); });
     box.dataset.n = String(n);
     box.replaceChildren(
@@ -294,7 +294,7 @@
       el("tr", { class: "total" }, el("td", { text: "Difference between the two changes" }), el("td", {}), el("td", {}), el("td", {}),
         el("td", { text: fixed(change("treated") - change("comparison"), 3) }))));
     $("means-note").textContent = "Means of the log of " + x.outcome + " over the countries and years of each group; no covariates, no weights. " +
-      "The main estimate of the stored run is " + fixed(d.stats.estimate, 3) + " log points." +
+      "The main estimate of this run is " + fixed(d.stats.estimate, 3) + " log points." +
       (roster ? " The two periods are calendar years: a country that adopted after " + x.post[0] + " counts as treated in both, so the difference in this table is not the estimate of the staggered design." : "");
   }
 
@@ -311,7 +311,7 @@
     const values = drawn.flatMap((c) => [c.estimate, ...(c.interval || []), ...(c.range || [])]).filter((v) => v != null).concat([0]);
     let lo = Math.min(...values), hi = Math.max(...values); const pad = (hi - lo) * 0.06 || 0.05; lo -= pad; hi += pad;
     const X = (v) => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
-    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Forest plot of the robustness checks of the stored run beside its main estimate, in log points" });
+    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Forest plot of the robustness checks of this run beside its main estimate, in log points" });
     const colEstimate = W - m.r + 22, colP = W - 52;
     g.append(svg("text", { x: 0, y: 16, class: "col-head" }, "Check"));
     g.append(svg("text", { x: colEstimate, y: 16, class: "col-head" }, "Estimate (interval)"));
@@ -388,7 +388,7 @@
     let lo = Math.min(...all), hi = Math.max(...all); const padY = (hi - lo) * 0.08 || 0.05; lo -= padY; hi += padY;
     const x0 = Math.min(...xs) - 0.5, x1 = Math.max(...xs) + 0.5;
     const X = (v) => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = (v) => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
-    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Estimates over time of the stored run, in log points" });
+    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Estimates over time of this run, in log points" });
     const ink = INK.text, accent = INK.data, grid = INK.grid;
 
     const yt = ticks(lo, hi, 5);
