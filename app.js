@@ -634,6 +634,12 @@
 
   // ---------- start ----------
   $("report-meta").textContent = "Fourth report of the agent comparison, working draft. The systems are frozen as " + S.tag + " (commit " + S.commit + ").";
+  // the references: the studies behind the reference estimates, as the page data names them, and the study behind the country panel
+  const PANEL_STUDY = { text: "Stechemesser, A., Koch, N., Mark, E. et al. (2024). Climate policies that achieved major emission reductions: Global evidence from two decades. Science 385(6711), 884-892.",
+    doi: "https://doi.org/10.1126/science.adl6547" };
+  const studies = S.cases.map((c) => c.reference.source).filter((s) => s.doi).concat([PANEL_STUDY]).sort((a, b) => a.text.localeCompare(b.text));
+  $("references-list").replaceChildren(...studies.map((s) => el("li", {}, s.text + " ",
+    el("a", { href: s.doi, target: "_blank", rel: "noopener", text: s.doi.replace("https://", "") }))));
   // the footer: the month of the latest stored run, as the state of the work the page shows
   const latestRun = S.cases.map((c) => c.demo.date).sort().pop();
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
