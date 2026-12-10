@@ -272,3 +272,10 @@ ul.plain li { margin-bottom: 4px; }
 
 /* kept in the page for screen readers, not shown */
 .reader-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The panel of the first screen: question, main result, reference, then the policy as background */
+.panel .question-card { padding: 0; border-bottom: 0; }
+.panel .question-card .q { margin-bottom: 0; }
+.ref-top { margin: 8px 0 0; font-size: 15px; color: var(--txt); }
+.ref-top a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.policy-note { margin: 14px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }

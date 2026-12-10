@@ -113,12 +113,12 @@
     $("panel-kind").textContent = current.kind;
     turnGlobeTo(current);
 
-    $("question-card").replaceChildren(
-      el("p", { class: "q", text: current.question }),
-      el("p", { text: current.policy }),
-      el("p", { class: "ref" }, "Reference estimate: " + fixed(r.estimate, 3) + " log points (reference range " + fixed(r.low, 3) + " to " + fixed(r.high, 3) + ")" +
-        (r.source.short ? ", adapted to the country panel from " : ", from our own reference analysis."),
-        ...(r.source.short ? [el("a", { href: r.source.doi, target: "_blank", rel: "noopener", text: r.source.short }), "."] : [])));
+    // The panel of the first screen: the question, the main result, the reference beside it, then the policy
+    $("question-card").replaceChildren(el("p", { class: "q", text: current.question }));
+    $("reference-top").replaceChildren("Reference estimate: " + fixed(r.estimate, 3) + " log points (reference range " + fixed(r.low, 3) + " to " + fixed(r.high, 3) + ")" +
+      (r.source.short ? ", adapted to the country panel from " : ", from our own reference analysis."),
+      ...(r.source.short ? [el("a", { href: r.source.doi, target: "_blank", rel: "noopener", text: r.source.short }), "."] : []));
+    $("policy-note").textContent = current.policy;
 
     $("run-line").textContent = "Run " + d.number + " of " + d.date +
       (current.kind === "Benchmark case" ? " (the run of the seeded reading sample)." : " (the first run of that day).") +
