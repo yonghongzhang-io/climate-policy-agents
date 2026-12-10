@@ -45,7 +45,7 @@ window.SITE = {
   {
    "n": 5,
    "name": "Estimate the effect",
-   "short": "Fixed R program",
+   "short": "R program",
    "tool": "estimate",
    "does": "Estimates the recorded design for the chosen time horizon and saves its event study.",
    "records": "Estimate, units, percentage change, p-value, interval and event-study rows."

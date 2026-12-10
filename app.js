@@ -507,7 +507,7 @@
   document.querySelectorAll("[data-report]").forEach((b) => b.addEventListener("click", () => openReport(Number(b.dataset.report))));
   // the public copy of the site carries no report and no instructions: nothing on the page points to them
   if (!S.report) { document.querySelectorAll("[data-report]").forEach((b) => { b.hidden = true; }); $("report").hidden = true; }
-  if (!S.agents[0].prompt) { const hint = document.querySelector("#agents .hint"); hint.textContent = hint.textContent.replace("to see its instructions and what it recorded", "to see what it does and what it recorded"); }
+  if (!S.agents[0].prompt) { const hint = document.querySelector("#agents .hint"); hint.textContent = hint.textContent.replace("to view its instructions and recorded decisions", "to view what it does and its recorded decisions"); }
   $("reader-close").addEventListener("click", () => { $("reader").hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("reader").hidden = true; });
 

@@ -135,7 +135,7 @@
 
   <section class="band" id="robustness" aria-labelledby="robustness-title">
     <h2 class="sec" id="robustness-title">Robustness checks</h2>
-    <p class="hint">The checks of the stored run. Each check is the main estimate with one part of the design changed, estimated by the same fixed R program. A falsification test (a placebo date, an outcome the policy does not cover) should give an estimate near zero.</p>
+    <p class="hint">The checks of the stored run. Each check is the main estimate with one part of the design changed, estimated by the same R program. A falsification test (a placebo date, an outcome the policy does not cover) should give an estimate near zero.</p>
     <div class="card">
       <div class="chart" id="robust-chart"></div>
       <div class="key" id="robust-key"></div>
@@ -160,7 +160,7 @@
 
   <section class="band" id="agents" aria-labelledby="agents-title">
     <h2 class="sec" id="agents-title">Our multi-agent system</h2>
-    <p class="hint">Our multi-agent system maps the difference-in-differences process onto a multi-agent framework: one agent per step of the analysis. Each agent reads what the earlier agents recorded, makes the decisions of its own step and records them for the later agents. The agents do not write the estimation code themselves: they call three fixed R programs, which inspect the data, check pre-trends and estimate effects. Click an agent to see its instructions and what it recorded in the stored run.</p>
+    <p class="hint">Our multi-agent system maps the difference-in-differences process onto a multi-agent framework: one agent per step of the analysis. The agents specify the research design, while tested R programs estimate the policy effects. Each run provides executable R code generated from the recorded design, allowing researchers to inspect the code and reproduce the estimates. Click on an agent to view its instructions and recorded decisions.</p>
     <ol class="pipeline" id="pipeline"></ol>
     <div class="agent-detail card" id="agent-detail" hidden></div>
     <div class="card">
@@ -222,7 +222,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script src="world.js?v=82ca96701d"></script>
-<script src="data.js?v=c4e0f50f34"></script>
-<script src="app.js?v=01e77553e7"></script>
+<script src="data.js?v=03ec5bf269"></script>
+<script src="app.js?v=c9ede5d3b8"></script>
 </body>
 </html>
