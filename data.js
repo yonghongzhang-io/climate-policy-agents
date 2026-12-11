@@ -6636,6 +6636,7 @@ window.SITE = {
     },
     "event": {
      "x_label": "Years since adoption",
+     "start_label": "adoption",
      "start": 0,
      "band": false,
      "note": "Lines show the estimate plus and minus 1.96 standard errors, as far as the program printed a standard error.",
@@ -8946,7 +8947,8 @@ window.SITE = {
      }
     },
     "event": {
-     "x_label": "Years since adoption",
+     "x_label": "Years since 2005",
+     "start_label": "2005",
      "start": 0,
      "band": false,
      "note": "Lines show the estimate plus and minus 1.96 standard errors, as far as the program printed a standard error.",
@@ -11244,6 +11246,7 @@ window.SITE = {
     },
     "event": {
      "x_label": "Years since adoption",
+     "start_label": "adoption",
      "start": 0,
      "band": false,
      "note": "Lines show the estimate plus and minus 1.96 standard errors, as far as the program printed a standard error.",
@@ -13522,6 +13525,7 @@ window.SITE = {
     },
     "event": {
      "x_label": "Years since adoption",
+     "start_label": "adoption",
      "start": 0,
      "band": false,
      "note": "Lines show the estimate plus and minus 1.96 standard errors, as far as the program printed a standard error.",

@@ -232,6 +232,7 @@
   const GROUPS = { treated: "#d9793f", comparison: "#2fa6bd" };
   function drawTrend() {
     const d = current.demo, x = d.descriptives, roster = current.route === "roster";
+    const staggered = roster && !(d.event && /^\d{4}$/.test(d.event.start_label || ""));   // one cohort: all treated countries start in that year
     const W = 540, H = 300, m = { l: 52, r: 116, t: 16, b: 40 };
     const series = ["treated", "comparison"].map((g) => ({ g, name: g === "treated" ? (roster ? "Treated" : d.countries.treated[0]) : "Comparison",
       values: x[g].by_year.map((v) => v - x[g].before) }));
@@ -251,7 +252,7 @@
     g.append(svg("text", { x: 13, y: (m.t + H - m.b) / 2, "text-anchor": "middle", class: "axis-title", transform: `rotate(-90 13 ${(m.t + H - m.b) / 2})` }, "Log points"));
     const xs0 = X(x.post[0] - 0.5);
     g.append(svg("line", { x1: xs0, x2: xs0, y1: m.t, y2: H - m.b, stroke: INK.text, "stroke-width": 1, "stroke-dasharray": "4 3" }));
-    g.append(svg("text", { x: xs0 + 5, y: m.t + 10 }, roster ? "first adoption" : "policy starts"));
+    g.append(svg("text", { x: xs0 + 5, y: m.t + 10 }, staggered ? "first adoption" : "policy starts"));
     // the names at the ends of the lines, kept apart when the lines end close together
     const ends = series.map((s) => Y(s.values[s.values.length - 1]));
     if (Math.abs(ends[0] - ends[1]) < 15) { const mid = (ends[0] + ends[1]) / 2, up = ends[0] <= ends[1] ? 0 : 1; ends[up] = mid - 7.5; ends[1 - up] = mid + 7.5; }
@@ -271,7 +272,7 @@
       el("span", {}, el("i", { class: "k-line", style: "border-color:" + GROUPS.treated }), roster ? "treated countries (" + x.treated.countries + ")" : d.countries.treated[0]),
       el("span", {}, el("i", { class: "k-line", style: "border-color:" + GROUPS.comparison }), "comparison group (" + x.comparison.countries + " countries)"));
     $("trend-note").textContent = "Mean of the log of " + x.outcome + " by year, as the difference from the group's own mean over " + x.pre[0] +
-      (x.pre[1] > x.pre[0] ? "–" + x.pre[1] : "") + "." + (roster ? " Countries that adopted later are in the treated group in every year." : "") +
+      (x.pre[1] > x.pre[0] ? "–" + x.pre[1] : "") + "." + (staggered ? " Countries that adopted later are in the treated group in every year." : "") +
       (x.left_out.length ? " Years the run left out: " + x.left_out.join(", ") + "." : "");
     // "the United Kingdom", "Germany": the names that take an article in a sentence
     const named = { "United Kingdom": "the United Kingdom", "United States": "the United States", "Netherlands": "the Netherlands" };
@@ -284,6 +285,7 @@
 
   function drawMeans() {
     const d = current.demo, x = d.descriptives, roster = current.route === "roster";
+    const staggered = roster && !(d.event && /^\d{4}$/.test(d.event.start_label || ""));   // one cohort: all treated countries start in that year
     const span = (p) => p[0] + (p[1] > p[0] ? "–" + p[1] : "");
     const head = el("tr", {}, ...["Group", "Countries", "Mean " + span(x.pre), "Mean " + span(x.post), "Change"].map((t) => el("th", { text: t })));
     const change = (g) => x[g].after - x[g].before;
@@ -295,7 +297,7 @@
         el("td", { text: fixed(change("treated") - change("comparison"), 3) }))));
     $("means-note").textContent = "Means of the log of " + x.outcome + " over the countries and years of each group; no covariates, no weights. " +
       "The main estimate of this run is " + fixed(d.stats.estimate, 3) + " log points." +
-      (roster ? " The two periods are calendar years: a country that adopted after " + x.post[0] + " counts as treated in both, so the difference in this table is not the estimate of the staggered design." : "");
+      (staggered ? " The two periods are calendar years: a country that adopted after " + x.post[0] + " counts as treated in both, so the difference in this table is not the estimate of the staggered design." : "");
   }
 
   // ---------- robustness checks: the estimates of the checks beside the main estimate ----------
@@ -381,7 +383,7 @@
     const ev = current.demo.event, box = $("event-chart");
     $("event-note").textContent = ev ? ev.note : "";
     if (!ev || !ev.points.length) { box.replaceChildren(el("p", { class: "hint", text: "The run saved no estimates over time." })); return; }
-    $("event-title").textContent = ev.x_label === "Year" ? "Event-study estimates by year" : "Event-study estimates by years since adoption";
+    $("event-title").textContent = "Event-study estimates by " + ev.x_label.charAt(0).toLowerCase() + ev.x_label.slice(1);
     const W = 540, H = 300, m = { l: 52, r: 14, t: 16, b: 40 };
     const pts = ev.points, xs = pts.map((p) => p.x);
     const all = pts.flatMap((p) => [p.y, p.low, p.high]).filter((v) => v != null).concat([0]);
@@ -405,7 +407,7 @@
     if (ev.start != null && ev.start - 0.5 > x0 && ev.start - 0.5 < x1) {
       const xs0 = X(ev.start - 0.5);
       g.append(svg("line", { x1: xs0, x2: xs0, y1: m.t, y2: H - m.b, stroke: ink, "stroke-width": 1, "stroke-dasharray": "4 3" }));
-      g.append(svg("text", { x: xs0 + 5, y: m.t + 10 }, ev.x_label === "Year" ? "policy starts" : "adoption"));
+      g.append(svg("text", { x: xs0 + 5, y: m.t + 10 }, ev.x_label === "Year" ? "policy starts" : ev.start_label));
     }
     if (ev.band) {
       const withBand = pts.filter((p) => p.low != null && p.high != null);
@@ -420,7 +422,7 @@
     for (const p of pts) {
       g.append(svg("circle", { cx: X(p.x), cy: Y(p.y), r: 4, fill: accent, stroke: INK.card, "stroke-width": 1.5 }));
       const hit = svg("rect", { x: X(p.x) - bandW / 2, y: m.t, width: bandW, height: H - m.t - m.b, fill: "transparent", tabindex: 0 });
-      const lines = [ev.x_label === "Year" ? String(p.x) : "Years since adoption: " + minus(p.x), "Estimate " + fixed(p.y, 3)];
+      const lines = [ev.x_label === "Year" ? String(p.x) : ev.x_label + ": " + minus(p.x), "Estimate " + fixed(p.y, 3)];
       if (p.low != null && p.high != null) lines.push((ev.band ? "Placebo range " : "±1.96 SE ") + fixed(p.low, 3) + " to " + fixed(p.high, 3));
       hover(hit, lines);
       g.append(hit);
